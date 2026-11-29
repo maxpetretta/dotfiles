@@ -37,6 +37,9 @@
     ~/.codex/rules/destructive.rules: .config/codex/rules/destructive.rules
     ~/.codex/rules/read-only.rules: .config/codex/rules/read-only.rules
     ~/.codex/skills/use-github-cli: .config/codex/skills/use-github-cli
+    ~/.gemini/AGENTS.md: .config/antigravity/AGENTS.md # Antigravity CLI
+    ~/.gemini/antigravity-cli/settings.json: .config/antigravity/settings.json
+    ~/.gemini/config/mcp_config.json: .config/antigravity/mcp_config.json
     ~/.pi/agent/AGENTS.md: .config/pi/agent/AGENTS.md
     ~/.pi/agent/keybindings.json: .config/pi/agent/keybindings.json
     ~/.pi/agent/settings.json: .config/pi/agent/settings.json
@@ -51,8 +54,8 @@
 - shell:
     - [git submodule update --init --recursive, Installing submodules]
     - [
-        git config filter.codex-state.clean scripts/strip-codex-state && git config filter.codex-state.smudge cat && git config filter.pi-state.clean scripts/strip-pi-state && git config filter.pi-state.smudge cat,
-        Keep Codex trust entries and app-written state out of commits,
+        git config filter.codex-state.clean scripts/strip-codex-state && git config filter.codex-state.smudge cat && git config filter.pi-state.clean scripts/strip-pi-state && git config filter.pi-state.smudge cat && git config filter.agy-state.clean scripts/strip-agy-state && git config filter.agy-state.smudge cat,
+        Keep Codex and Antigravity trust entries and app-written state out of commits,
       ]
     - [
         brew bundle check --no-upgrade --file=.config/homebrew/Brewfile >/dev/null || brew bundle install --no-upgrade --file=.config/homebrew/Brewfile,

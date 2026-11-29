@@ -1,2 +1,3 @@
 .config/codex/config.toml filter=codex-state
 .config/pi/agent/settings.json filter=pi-state
+.config/antigravity/settings.json filter=agy-state

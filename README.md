@@ -14,4 +14,4 @@ Clone this repo to `~/dev/dotfiles` (Rex's home LaunchAgent expects that path), 
 
 ## Updating
 
-`./snapshot` saves the Homebrew package list, Cursor settings and extensions, and Codex computer-use approvals back into this repo. Run it after changing the setup, and commit the result.
+`./snapshot` saves the Homebrew package list, Cursor settings and extensions, Codex computer-use approvals, and Antigravity CLI settings back into this repo. The Antigravity CLI replaces its settings.json when it saves a change (from `/model`, `/config` or trusting a folder), which breaks the link, so `./snapshot` copies the file back and links it again. Run it after changing the setup, and commit the result.
