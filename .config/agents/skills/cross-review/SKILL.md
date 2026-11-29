@@ -21,17 +21,17 @@ Only on Max's Mac, where Codex is signed in to his ChatGPT account and Claude Co
 - You are GPT: reviewer is Opus through Claude Code.
 - Never substitute another model or vendor. If the CLI is missing or signed out, stop and report. A round that fails, times out or returns nothing is not approval: retry it once, then escalate (step 6).
 - One reviewer per round, at effort high. The reviewer must not start subagents.
-- Codex reviews at Ultrafast speed (`service_tier = "ultrafast"`). Pass it on every call, since `--ignore-user-config` drops the config's tier. If a round's output warns that the tier is not advertised for the model, Codex dropped it: run that round again with `-c service_tier='"priority"'` (Fast) before reading its verdict, use Fast for the rest of the review, and say so in the report.
+- Codex reviews at Fast speed (`service_tier = "priority"`), not Ultrafast, which spends Max's Codex usage too quickly. Pass it on every call, since `--ignore-user-config` drops the config's tier.
 
 Run each call in the background and wait for it to finish; rounds at high take minutes. Keep every brief and reply in a scratch dir `$R` outside the repo.
 
 Codex (reviewer = Sol):
 
-    codex exec -m gpt-6.2-sol -c model_reasoning_effort=high -c service_tier='"ultrafast"' -s read-only \
+    codex exec -m gpt-6.2-sol -c model_reasoning_effort=high -c service_tier='"priority"' -s read-only \
       --ignore-user-config -C "$REPO" --json -o "$R/round1.md" - < "$R/brief.md" > "$R/round1.jsonl"
     # rounds 2 and 3 resume the same session (resume takes no -s or -C; pass the sandbox as config, run it in the repo):
     cd "$REPO" && codex exec resume "$THREAD_ID" -c sandbox_mode='"read-only"' -c model_reasoning_effort=high \
-      -c service_tier='"ultrafast"' --ignore-user-config -o "$R/round2.md" - < "$R/followup.md"
+      -c service_tier='"priority"' --ignore-user-config -o "$R/round2.md" - < "$R/followup.md"
 
 Take `$THREAD_ID` from the session-start event in round1.jsonl.
 
