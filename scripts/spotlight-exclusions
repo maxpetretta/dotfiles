@@ -43,12 +43,10 @@ for folder do
   fi
 done
 
-if [ "$added" -gt 0 ]; then
-  # mds reads the list when it starts, and drops the excluded folders' entries from the index;
-  # launchd starts it again
-  if ! sudo killall mds; then
-    echo "Couldn't restart Spotlight's indexer; restart the Mac so it picks up the new list" >&2
-    exit 1
-  fi
+# mds reads the list when it starts, and drops the excluded folders' entries from the index; launchd
+# starts it again. Restart it on every run, so a run after a failed restart still applies the list
+if ! sudo killall mds; then
+  echo "Couldn't restart Spotlight's indexer; restart the Mac so it picks up the new list" >&2
+  exit 1
 fi
 echo "Spotlight exclusions: $added added"
