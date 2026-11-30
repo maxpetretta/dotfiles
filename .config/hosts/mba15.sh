@@ -9,8 +9,11 @@
 HOMEBREW_BUNDLE_TAP_SKIP="getsentry/xcodebuildmcp"
 HOMEBREW_BUNDLE_BREW_SKIP="asc swiftlint xcodegen getsentry/xcodebuildmcp/xcodebuildmcp"
 HOMEBREW_BUNDLE_MAS_SKIP="497799835 899247664"
+# OrbStack: containers run on the Mini
+HOMEBREW_BUNDLE_CASK_SKIP="orbstack"
 MISE_DISABLE_TOOLS="periphery"
-export HOMEBREW_BUNDLE_TAP_SKIP HOMEBREW_BUNDLE_BREW_SKIP HOMEBREW_BUNDLE_MAS_SKIP MISE_DISABLE_TOOLS
+export HOMEBREW_BUNDLE_TAP_SKIP HOMEBREW_BUNDLE_BREW_SKIP HOMEBREW_BUNDLE_MAS_SKIP HOMEBREW_BUNDLE_CASK_SKIP \
+  MISE_DISABLE_TOOLS
 
 # LaunchAgents kept off here as well as the shared list in scripts/install-launch-agents: the Mini
 # serves Codex remote control, and the laptop has no Studio Display to black out

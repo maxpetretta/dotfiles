@@ -51,6 +51,7 @@ Every Mac shares one config. A Mac that needs less of it gets a file in `.config
 The Mac mini runs everything. The MacBook Air (`mba15`) does web development and reaches the Mini over Rex and Tailscale; `.config/hosts/mba15.sh` keeps off:
 
 - the iOS tools `asc`, `swiftlint`, `xcodegen`, `xcodebuildmcp` (and its tap) and `periphery` (from mise), and the App Store apps Xcode and TestFlight
+- OrbStack, since containers run on the Mini
 - the codex-remote and display-blackout LaunchAgents (ac-nosleep stays on)
 - Orchard as a login item, since the Orchard home runs on the Mini
 
