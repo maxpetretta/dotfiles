@@ -67,6 +67,8 @@ brew "git"
 brew "git-delta"
 # Quickly rewrite git repository history
 brew "git-filter-repo"
+# Audit git repos for secrets
+brew "gitleaks"
 # GNU Privacy Guard (OpenPGP)
 brew "gnupg"
 # Agent multiplexer that lives in your terminal
@@ -135,6 +137,8 @@ brew "wget"
 brew "xcodegen"
 # Tool for managing your YubiKey configuration
 brew "ykman"
+# Feature-rich command-line audio/video downloader
+brew "yt-dlp"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
 # Model Context Protocol server for Xcode project workflows
