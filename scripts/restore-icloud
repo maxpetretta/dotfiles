@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Install the licensed fonts and offer the Raycast settings export kept in iCloud Drive, run by
+# ./bootstrap. Needs iCloud Drive with Desktop & Documents on; run it again once iCloud has synced.
+#   Documents/03 Resources/Fonts/*.ttf|otf  fonts Homebrew can't install, such as Berkeley Mono
+#   Documents/Raycast*.rayconfig            Raycast's Export Settings & Data; the newest one is imported
+set -uo pipefail
+docs="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Documents"
+[ -d "$docs" ] || { echo "iCloud Drive Documents isn't there yet: turn on Desktop & Documents, then run this again" >&2; exit 1; }
+
+status=0
+# Reading a file that's still only in iCloud downloads it; brctl starts that early
+fetch() { brctl download "$1" >/dev/null 2>&1 || true; }
+
+mkdir -p "$HOME/Library/Fonts"
+for font in "$docs/03 Resources/Fonts"/*.ttf "$docs/03 Resources/Fonts"/*.otf; do
+  [ -f "$font" ] || continue
+  dest="$HOME/Library/Fonts/$(basename "$font")"
+  [ -e "$dest" ] && continue
+  fetch "$font"
+  if cp "$font" "$dest"; then echo "installed font $(basename "$font")"; else status=1; fi
+done
+
+# Raycast asks to import when it opens a .rayconfig; offer the newest export once
+marker="$HOME/.local/state/dotfiles/raycast-imported"
+rayconfig=$(ls -t "$docs"/Raycast*.rayconfig 2>/dev/null | head -1)
+if [ -n "$rayconfig" ] && [ ! -e "$marker" ]; then
+  fetch "$rayconfig"
+  if open -a Raycast "$rayconfig"; then
+    echo "opened $(basename "$rayconfig") in Raycast: confirm the import there"
+    mkdir -p "$(dirname "$marker")" && touch "$marker"
+  else
+    status=1
+  fi
+fi
+exit "$status"

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Open these apps at login and start them now, so each asks for the permissions it needs, run by
+# ./bootstrap. Apps that aren't installed are skipped; Orchard and Rex don't come from Homebrew.
+set -uo pipefail
+apps=(AeroSpace BetterDisplay "CleanShot X" Claude Orchard Raycast Rex Sill Thaw)
+
+current=$(osascript -e 'tell application "System Events" to get the name of every login item' 2>/dev/null)
+status=0
+for app in "${apps[@]}"; do
+  path=
+  for dir in /Applications "$HOME/Applications"; do
+    [ -d "$dir/$app.app" ] && path="$dir/$app.app" && break
+  done
+  if [ -z "$path" ]; then
+    echo "$app isn't installed, skipped"
+    continue
+  fi
+  case ", $current, " in
+    *", $app, "*) ;;
+    *)
+      if osascript -e "tell application \"System Events\" to make login item at end with properties {path:\"$path\", hidden:false}" >/dev/null; then
+        echo "added $app to login items"
+      else
+        status=1
+      fi
+      ;;
+  esac
+  open -g "$path" || status=1
+done
+exit "$status"

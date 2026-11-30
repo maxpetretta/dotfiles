@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Sign in to each CLI that isn't signed in yet, one after another, run by ./bootstrap. Each opens
+# the browser. CLIs that aren't installed are skipped.
+set -uo pipefail
+PATH="$HOME/.local/bin:$PATH"
+status=0
+
+# sign_in <command> <check...> -- <login...>: run login unless the check passes
+sign_in() {
+  local cmd=$1 check=() login=()
+  shift
+  while [ "$1" != -- ]; do check+=("$1"); shift; done
+  shift
+  login=("$@")
+  command -v "$cmd" >/dev/null || { echo "$cmd isn't installed, skipped"; return; }
+  if "${check[@]}" >/dev/null 2>&1; then
+    echo "$cmd: already signed in"
+    return
+  fi
+  printf '\n==> Signing in to %s\n' "$cmd"
+  "${login[@]}" || status=1
+}
+
+claude_signed_in() { claude auth status 2>/dev/null | grep -q '"loggedIn": true'; }
+codex_signed_in() { codex login status 2>&1 | grep -q 'Logged in'; }
+cursor_signed_in() { cursor-agent status 2>&1 | grep -q 'Logged in'; }
+amp_signed_in() { [ -s "$HOME/.local/share/amp/secrets.json" ]; }
+
+sign_in gh gh auth status -- gh auth login --web --git-protocol https --hostname github.com
+sign_in claude claude_signed_in -- claude auth login
+sign_in codex codex_signed_in -- codex login
+sign_in cursor-agent cursor_signed_in -- cursor-agent login
+sign_in amp amp_signed_in -- amp login
+exit "$status"

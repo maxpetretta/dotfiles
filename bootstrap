@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Set up a new Mac from scratch: Homebrew (which installs the Xcode command line tools), Claude Code,
-# this repo in ~/dev/dotfiles, ./install, fish as the login shell and the macOS defaults. Safe to run
-# again. On a fresh Mac:
+# this repo in ~/dev/dotfiles, ./install, fish as the login shell, the macOS defaults, secrets from
+# 1Password, fonts and Raycast settings from iCloud Drive, login items, CLI sign-ins and privacy
+# permissions. It stops for the steps only you can do. Safe to run again. On a fresh Mac:
 #   curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstrap | bash
 set -euo pipefail
 
@@ -34,8 +35,7 @@ main() {
   read -r -p "Sign in to the App Store, then press Return to continue: " _
 
   step "./install (links, Homebrew packages, mise tools, MCP servers, LaunchAgents)"
-  failed=0
-  ./install || failed=1
+  run ./install
 
   step "fish as the login shell"
   local fish=/opt/homebrew/bin/fish
@@ -45,14 +45,46 @@ main() {
   fi
 
   step "macOS defaults"
-  scripts/macos-defaults
+  run scripts/macos-defaults
 
-  if [ "$failed" -ne 0 ]; then
-    echo "./install reported errors above; fix them, then run ./install again" >&2
+  step "Secrets from 1Password"
+  open -a 1Password || true
+  until op vault list >/dev/null 2>&1; do
+    read -r -p "Sign in to 1Password and turn on Settings > Developer > Integrate with 1Password CLI, then press Return (or type skip): " answer
+    [ "$answer" = skip ] && break
+  done
+  run scripts/restore-secrets
+
+  step "Fonts and Raycast settings from iCloud Drive"
+  run scripts/restore-icloud
+
+  step "Login items"
+  run scripts/login-items
+
+  step "Sign in to the CLIs"
+  run scripts/sign-in
+
+  step "Privacy permissions"
+  # macOS only lets you grant these yourself; the apps just started from login items have asked for theirs
+  open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+  read -r -p "Under Accessibility, turn on AeroSpace, BetterDisplay, Raycast and Codex, then press Return: " _
+  open "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
+  read -r -p "Under Screen & System Audio Recording, turn on CleanShot X and Codex, then press Return: " _
+
+  if [ ${#failed[@]} -gt 0 ]; then
+    echo "These steps reported errors above; fix them and run them again: ${failed[*]}" >&2
     exit 1
   fi
-  echo "Done. What's left is in the README under \"After bootstrap\"."
+  cat <<'EOF'
+
+Done. Log out and back in so the keyboard, trackpad and login shell settings take effect. Then copy
+~/dev from the old Mac, run ./install again for the codex-computer-use MCP server, and run the Memo,
+Orchard and Rex installers.
+EOF
 }
+
+failed=()
+run() { "$@" || failed+=("$*"); } # keep going, and report each failed step at the end
 
 # Read prompts from the terminal: under curl | bash, stdin is this script, and the Homebrew installer
 # runs noninteractively (and can't sudo) when stdin isn't a terminal
