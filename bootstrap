@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Set up a new Mac from scratch: Homebrew (which installs the Xcode command line tools), Claude Code,
 # this repo in ~/dev/dotfiles, ./install, fish as the login shell, the macOS defaults, secrets from
-# 1Password, fonts and Raycast settings from iCloud Drive, CLI sign-ins, Tailscale, Orchard and Rex,
+# 1Password, fonts and Raycast settings from iCloud Drive, CLI sign-ins, Tailscale, Orchard, Rex and Foqos,
 # ~/dev and app settings from an old Mac (optional), Memo's runtime, a second ./install, login items, a
 # check that each agent CLI starts, Ardia as the default browser, and privacy permissions. It stops for the steps only you can do.
 # Safe to run again. On a fresh Mac:
@@ -96,12 +96,14 @@ main() {
     run sudo tailscale up
   fi
 
-  step "Orchard and Rex"
-  # Neither is on Homebrew or the App Store; each updates itself from its Sparkle feed once installed
+  step "Orchard, Rex and Foqos"
+  # None is on Homebrew or the App Store; each updates itself from its Sparkle feed once installed
   run scripts/install-sparkle-app /Applications/Orchard.app \
     https://pub-7441948b2be749738b40c524f5da0684.r2.dev/appcast.xml TNJ6G29937
   run scripts/install-sparkle-app /Applications/Rex.app \
     https://blob.superlogical.com/public/rex-app/preview-arm64/appcast.xml AG92C3PT77
+  run scripts/install-sparkle-app "/Applications/Foqos for Mac.app" \
+    https://raw.githubusercontent.com/awaseem/foqos/main/appcast-macos.xml YR54789JNV
 
   # shellcheck disable=SC2088 # a step title, not a path
   step "~/dev and app settings from the old Mac (optional)"
