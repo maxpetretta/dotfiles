@@ -4,7 +4,7 @@ This repo contains configuration files that match my current Mac setup. Packages
 
 ## New Mac
 
-On a fresh Mac, first turn on Full Disk Access for your terminal app in System Settings → Privacy & Security, then quit and reopen it. Without it macOS hides 1Password's data from the terminal, so the 1Password CLI reports "No accounts configured" even with the app integration on. Then run:
+On a fresh Mac, run:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstrap | bash
@@ -12,7 +12,7 @@ curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstr
 
 `bootstrap` installs Homebrew (which installs the Xcode command line tools) and the Claude Code and Amp CLIs, clones this repo to `~/dev/dotfiles` (Rex's home LaunchAgent expects that path), asks you to sign in to the App Store so `mas` can install the App Store apps, runs `./install`, makes fish the login shell, and applies the macOS settings in `scripts/macos-defaults`. Then it asks you to sign in to 1Password and:
 
-- restores secret files from 1Password (`scripts/restore-secrets`): each is a Document in the Personal vault tagged `dotfiles-secret` and titled with its path under `~`, so this repo never names them. `scripts/save-secrets <file>` adds one; `scripts/save-secrets` with no arguments updates every saved file from this Mac
+- restores secret files from 1Password (`scripts/restore-secrets`). The terminal must be allowed to read 1Password's data: if `op` reports "No accounts configured" with the app integration on, turn on "Data shared by 1Password" for the terminal in System Settings → Privacy & Security → Files & Folders (or give it Full Disk Access), then quit and reopen the terminal. Bootstrap detects this, skips the restore and says so: each is a Document in the Personal vault tagged `dotfiles-secret` and titled with its path under `~`, so this repo never names them. `scripts/save-secrets <file>` adds one; `scripts/save-secrets` with no arguments updates every saved file from this Mac
 - installs the licensed fonts in iCloud Drive's `Documents/03 Resources/Fonts`, and opens the newest `Documents/Raycast*.rayconfig` export so Raycast can import it (`scripts/restore-icloud`; needs Desktop & Documents in iCloud)
 - adds the login items and starts those apps (`scripts/login-items`)
 - signs in to `gh`, Claude Code, Codex, Cursor and Amp, skipping any already signed in (`scripts/sign-in`)
