@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Save app-managed state back into this repo: the Homebrew package list, Cursor settings and
-# extensions, and Codex computer-use approvals. Run it after changing the setup, then commit.
+# Save app-managed state back into this repo: the Homebrew package list, global npm packages, the
+# Raycast extension list, Cursor settings and extensions, Codex computer-use approvals, and Antigravity
+# CLI settings. Run it after changing the setup, then commit.
 # Each step writes to a temp file first, so a failed step leaves the tracked copy as it was.
 
 set -uo pipefail
@@ -20,10 +21,34 @@ save() { # save <destination> <command...>: run the command, and replace the des
   rm -f "$tmp"
 }
 
-save .config/homebrew/Brewfile brew bundle dump --force --file=-  # dump includes every package type by default
+brewfile() { # every package type, minus local taps (brew tap-new) and their packages, which a new Mac can't fetch
+  brew bundle dump --force --file=- | grep -v '"local/'
+}
+npm_globals() { # global npm packages for mise to install with each Node version, minus npm's own
+  npm ls -g --depth=0 --parseable | sed -n 's#.*/node_modules/##p' | { grep -vx -e npm -e corepack || true; } | sort
+}
+raycast_extensions() { # Raycast Store extensions; Raycast keeps its settings in an encrypted database
+  [ -d "$HOME/.config/raycast/extensions" ] || return 1 # keep the tracked list until Raycast has set up
+  for f in "$HOME"/.config/raycast/extensions/*/package.json; do
+    [ -f "$f" ] || continue
+    python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print("%s/%s  # %s" % (d.get("owner") or d.get("author"), d["name"], d.get("title", "")))' "$f" || return 1
+  done | sort -u
+}
+
+save .config/homebrew/Brewfile brewfile
+save .config/mise/default-npm-packages npm_globals
+save .config/raycast/extensions.txt raycast_extensions
 save .config/cursor/.extensions cursor --list-extensions
 save .config/cursor/settings.json cat "$HOME/Library/Application Support/Cursor/User/settings.json"
 save .config/codex/computer-use/ComputerUseAppApprovals.json \
   cat "$HOME/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/Library/Application Support/Software/ComputerUseAppApprovals.json"
+
+# The Antigravity CLI saves settings.json by replacing the file, which turns the link ./install made
+# into a plain file. Copy that file back here and restore the link.
+agy_settings="$HOME/.gemini/antigravity-cli/settings.json"
+if [ -f "$agy_settings" ] && [ ! -L "$agy_settings" ]; then
+  save .config/antigravity/settings.json cat "$agy_settings"
+  cmp -s "$agy_settings" .config/antigravity/settings.json && ln -sf "$PWD/.config/antigravity/settings.json" "$agy_settings"
+fi
 
 exit "$failed"

@@ -1,0 +1,82 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "MEMO_MCP_NODE_BIN=/Users/max/.local/share/mise/installs/node/22.23.1/bin/node MEMO_MCP_SERVER=/Users/max/.local/share/memo/codex-integration/mcp-server.mjs MEMO_BUN_BIN=/Users/max/.local/share/mise/installs/bun/1.3.14/bin/bun MEMO_PYTHON_BIN=/Users/max/.local/share/mise/installs/python/3.13/bin/python3 MEMO_CODEX_EXECUTABLE=/opt/homebrew/bin/codex /Users/max/.local/share/mise/installs/python/3.13/bin/python3 \"/Users/max/.local/share/memo/codex-integration/hooks.py\" UserPromptSubmit",
+            "timeout": 12,
+            "statusMessage": "Memo recall"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/max/.config/orchard/coding/agent-hook' codex",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "MEMO_MCP_NODE_BIN=/Users/max/.local/share/mise/installs/node/22.23.1/bin/node MEMO_MCP_SERVER=/Users/max/.local/share/memo/codex-integration/mcp-server.mjs MEMO_BUN_BIN=/Users/max/.local/share/mise/installs/bun/1.3.14/bin/bun MEMO_PYTHON_BIN=/Users/max/.local/share/mise/installs/python/3.13/bin/python3 MEMO_CODEX_EXECUTABLE=/opt/homebrew/bin/codex /Users/max/.local/share/mise/installs/python/3.13/bin/python3 \"/Users/max/.local/share/memo/codex-integration/hooks.py\" SessionEnd",
+            "timeout": 3,
+            "statusMessage": "Memo session capture"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/max/.config/orchard/coding/agent-hook' codex",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent codex 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/max/.config/orchard/coding/agent-hook' codex",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/max/.config/orchard/coding/agent-hook' codex",
+            "timeout": 660,
+            "statusMessage": "Waiting for your OK in Orchard"
+          }
+        ]
+      }
+    ]
+  }
+}

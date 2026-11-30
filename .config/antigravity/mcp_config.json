@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "memo": {
+      "command": "/Users/max/.local/share/mise/installs/node/22.23.1/bin/node",
+      "args": ["/Users/max/.local/share/memo/codex-integration/mcp-server.mjs"],
+      "env": {
+        "MEMO_MCP_ALLOW_FORGET": "0",
+        "MEMO_MCP_ALLOW_WRITES": "1",
+        "MEMO_PYTHON_BIN": "/Users/max/.local/share/mise/installs/python/3.13/bin/python3"
+      },
+      "timeoutSeconds": 40
+    }
+  }
+}

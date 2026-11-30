@@ -1,0 +1,23 @@
+#!/bin/sh
+# Add Claude Code's user-scoped MCP servers that live in ~/.claude.json, run by ./install. That file
+# also holds account state and tokens, so it isn't tracked; this adds each server only when it's missing.
+# Memo's own installer adds the memo server.
+set -u
+PATH="$HOME/.local/bin:$PATH" # where Claude Code's installer puts the CLI
+command -v claude >/dev/null || { echo "claude not installed (./bootstrap installs it), skipping MCP servers" >&2; exit 0; }
+
+status=0
+has() { claude mcp get "$1" >/dev/null 2>&1; }
+
+has superlogical || claude mcp add --scope user --transport http superlogical https://www.superlogical.com/rex/community-mcp || status=1
+
+# The Codex computer-use adapter runs from its checkout in ~/dev, which isn't in a git repo: copy it over first.
+cua="$HOME/dev/claude-codex-cua-mcp/server.ts"
+if ! has codex-computer-use; then
+  if [ -f "$cua" ] && bun=$(mise which bun 2>/dev/null); then
+    claude mcp add --scope user codex-computer-use -- "$bun" "$cua" || status=1
+  else
+    echo "codex-computer-use: needs $cua and bun from mise, skipped" >&2
+  fi
+fi
+exit "$status"

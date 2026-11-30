@@ -11,7 +11,6 @@ tap "homebrew/bundle"
 tap "homebrew/services"
 tap "jnsahaj/lumen"
 tap "koekeishiya/formulae", "https://github.com/asmvik/homebrew-formulae.git"
-tap "local/pinned", trusted: { casks: ["codex"] }
 tap "majd/repo"
 tap "meta/fb", "https://github.com/meta/homebrew-fb.git"
 tap "nikitabobko/tap"
@@ -21,6 +20,7 @@ tap "osx-cross/avr"
 tap "oven-sh/bun"
 tap "px4/px4"
 tap "qmk/qmk"
+tap "saffsanity/sill"
 tap "sst/tap", "https://github.com/anomalyco/homebrew-tap.git"
 tap "steipete/tap", trusted: true
 tap "steveyegge/beads", "https://github.com/gastownhall/homebrew-beads.git"
@@ -192,9 +192,11 @@ brew "getsentry/xcodebuildmcp/xcodebuildmcp", trusted: true
 cask "1password"
 # Command-line interface for 1Password
 cask "1password-cli"
-cask "aerospace"
+cask "nikitabobko/tap/aerospace"
 # Coding agent and development environment
 cask "amp-app"
+# On-device voice dictation
+cask "anomaly-hex"
 # Data backup and storage service
 cask "backblaze"
 # Menu bar icon organiser
@@ -237,7 +239,7 @@ cask "font-public-sans"
 cask "ghostty"
 # Web browser
 cask "google-chrome"
-cask "goplaces"
+cask "openclaw/tap/goplaces", trusted: true
 # Tool to optimise images to a smaller size
 cask "imageoptim"
 # Reverse proxy, secure introspectable tunnels to localhost
@@ -256,6 +258,8 @@ cask "qmk-toolbox"
 cask "raycast"
 # Screen recorder and editor
 cask "screen-studio"
+# Streams windows to an iPhone or iPad with touch, Pencil and keyboard control
+cask "saffsanity/sill/sill", trusted: true
 # Team communication and collaboration software
 cask "slack"
 # Dictation and transcription app with AI-powered editing
@@ -272,10 +276,10 @@ cask "thaw"
 cask "the-unarchiver"
 # To-do list
 cask "todoist-app"
-cask "vimari"
+cask "vladdoster/formulae/vimari"
 # Multimedia player
 cask "vlc"
-cask "xurl"
+cask "xdevplatform/tap/xurl"
 # Multiplayer code editor
 cask "zed"
 # Video communication and virtual meeting platform

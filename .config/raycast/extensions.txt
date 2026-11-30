@@ -1,0 +1,25 @@
+1weiho/svgl  # Svgl
+Aayush9029/cleanshotx  # CleanShot X
+AntonNiklasson/lorem-ipsum  # Lorem Ipsum
+VladCuciureanu/toothpick  # Toothpick
+ajaypremshankar/vim-bro  # Vim Bro - Search Vim Commands
+asportnoy/date-converter  # Date Converter
+doist/todoist  # Todoist
+erics118/change-case  # Change Case
+garrett/ray-so  # ray.so
+gebeto/translate  # Google Translate
+khasbilegt/1password  # 1Password
+loris/safari  # Safari
+marcjulian/obsidian  # Obsidian
+mattisssa/spotify-player  # Spotify Player
+mooxl/coffee  # Coffee
+niall-maloney/cron-description  # Cron Description
+raycast/apple-notes  # Apple Notes
+raycast/github  # GitHub
+raycast/model-context-protocol-registry  # Model Context Protocol Registry
+raycast/raycast-explorer  # Raycast Explorer
+rolandleth/kill-process  # Kill Process
+thomas/color-picker  # Color Picker
+tonka3000/speedtest  # Speedtest
+vimtor/tailwindcss  # Tailwind CSS
+yuercl/imessage-2fa  # 2FA Code Finder

@@ -1,0 +1,4 @@
+interface:
+  display_name: "1Password CLI"
+  short_description: "Use 1Password secrets safely from the CLI"
+  default_prompt: "Use $use-1password to run this workflow without exposing secrets."

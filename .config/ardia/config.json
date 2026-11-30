@@ -18,8 +18,6 @@
     "hideToolbarWhileScrolling": true,
     "bookmarksBar": "never",
     "searchEngine": "google",
-    "commandBarPreference": "website",
-    "openLinksInLittleArdia": false,
-    "showAdvancedSettings": false
+    "openLinksInLittleArdia": false
   }
 }

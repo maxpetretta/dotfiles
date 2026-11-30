@@ -1,0 +1,6 @@
+#!/bin/sh
+# Git clean filter for .config/antigravity/settings.json, set up by ./install (see .gitattributes).
+# The Antigravity CLI adds every folder you trust to trustedWorkspaces, and folder names say what
+# you work on, so commits leave the list out. The live file (~/.gemini/antigravity-cli/settings.json
+# links to it) keeps it.
+exec jq --indent 2 'del(.trustedWorkspaces)'
