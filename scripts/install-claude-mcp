@@ -4,7 +4,7 @@
 # Memo's own installer adds the memo server.
 set -u
 PATH="$HOME/.local/bin:$PATH" # where Claude Code's installer puts the CLI
-command -v claude >/dev/null || { echo "claude not installed (./bootstrap installs it), skipping MCP servers" >&2; exit 1; }
+command -v claude >/dev/null || { echo "claude not installed (./bootstrap installs it), skipping MCP servers" >&2; exit 0; }
 
 status=0
 has() { claude mcp get "$1" >/dev/null 2>&1; }
