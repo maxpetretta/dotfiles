@@ -124,13 +124,16 @@ main() {
 
   step "Default browser"
   # defaultbrowser names Ardia "browser", the end of its bundle id, and marks the current one with *.
-  # macOS asks you to confirm the change in a dialog.
-  if ! command -v defaultbrowser >/dev/null || [ ! -d /Applications/Ardia.app ]; then
-    failed+=("default browser (defaultbrowser or Ardia isn't installed)")
+  # It fails when Ardia isn't installed, and macOS asks you to confirm the change in a dialog.
+  if ! command -v defaultbrowser >/dev/null; then
+    failed+=("default browser (defaultbrowser isn't installed)")
   elif ! defaultbrowser | grep -x '\* browser' >/dev/null; then
-    defaultbrowser browser
-    read -r -p "Click \"Use Ardia\" in the dialog, then press Return: " _
-    defaultbrowser | grep -x '\* browser' >/dev/null || failed+=("default browser (Ardia wasn't confirmed)")
+    if defaultbrowser browser; then
+      read -r -p "Click \"Use Ardia\" in the dialog, then press Return: " _
+      defaultbrowser | grep -x '\* browser' >/dev/null || failed+=("default browser (Ardia wasn't confirmed)")
+    else
+      failed+=("default browser (Ardia isn't installed)")
+    fi
   fi
 
   step "Privacy permissions"
