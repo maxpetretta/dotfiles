@@ -36,5 +36,6 @@ direnv hook fish | source
 
 # Blastoff
 if status is-interactive
+    source ~/.config/fish/colors.fish
     starship init fish | source
 end

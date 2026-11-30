@@ -84,6 +84,8 @@ brew "fd"
 brew "ffmpeg"
 # User-friendly command-line shell for UNIX-like operating systems
 brew "fish"
+# Plugin manager for the Fish shell
+brew "fisher"
 # Blazing fast, portable and modular toolkit for Ethereum application development
 brew "foundry"
 # Command-line fuzzy finder written in Go

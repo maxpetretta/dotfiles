@@ -35,10 +35,11 @@ fi
 # Turn off "Displays have separate Spaces", as AeroSpace recommends
 defaults write com.apple.spaces spans-displays -bool true
 
-# Finder: list view, new windows open Recents, show every file extension
+# Finder: list view, new windows open Recents, show every file extension and hidden files
 defaults write com.apple.finder FXPreferredViewStyle -string Nlsv
 defaults write com.apple.finder NewWindowTarget -string PfAF
 defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+defaults write com.apple.finder AppleShowAllFiles -bool true
 
 # Keyboard: fast key repeat, no auto-capitalization or double-space period
 defaults write NSGlobalDomain KeyRepeat -int 2

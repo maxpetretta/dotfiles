@@ -71,6 +71,9 @@
     - command: /bin/sh -c 'if command -v mise >/dev/null; then mise install; fi'
       description: Installing mise tools
       stderr: true
+    - command: scripts/install-fish-plugins
+      description: Installing the fish plugins in .config/fish/fish_plugins
+      stderr: true
     - command: /bin/sh -c 'd=$(mise where npm:@opencode/cli 2>/dev/null) || exit 0; cd "$d/node_modules/@opencode/cli" && { mise exec -- opencode --version >/dev/null 2>&1 || mise exec -- node postinstall.mjs; }'
       description: Linking OpenCode's binary, since mise skips its postinstall script
       stderr: true
