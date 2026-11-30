@@ -22,6 +22,10 @@ main() {
   export PATH="$HOME/.local/bin:$PATH"
   command -v claude >/dev/null || curl -fsSL https://claude.ai/install.sh | bash
 
+  step "Amp CLI"
+  # The Brewfile's amp-app cask is the desktop app; the CLI installs into ~/.amp/bin
+  command -v amp >/dev/null || curl -fsSL https://ampcode.com/install.sh | bash
+
   step "dotfiles in $dir"
   if [ ! -d "$dir/.git" ]; then
     mkdir -p "$(dirname "$dir")"
@@ -48,12 +52,18 @@ main() {
   run scripts/macos-defaults
 
   step "Secrets from 1Password"
-  open -a 1Password || true
-  until op vault list >/dev/null 2>&1; do
-    read -r -p "Sign in to 1Password and turn on Settings > Developer > Integrate with 1Password CLI, then press Return (or type skip): " answer
-    [ "$answer" = skip ] && break
-  done
-  run scripts/restore-secrets
+  if command -v op >/dev/null; then
+    open -a 1Password || true
+    local answer=
+    until op vault list >/dev/null 2>&1; do
+      read -r -p "Sign in to 1Password and turn on Settings > Developer > Integrate with 1Password CLI, then press Return (or type skip): " answer
+      [ "$answer" = skip ] && break
+    done
+    if [ "$answer" = skip ]; then failed+=("scripts/restore-secrets (skipped)"); else run scripts/restore-secrets; fi
+  else
+    echo "op isn't installed; ./install should have installed 1password-cli" >&2
+    failed+=("scripts/restore-secrets (no op)")
+  fi
 
   step "Fonts and Raycast settings from iCloud Drive"
   run scripts/restore-icloud
@@ -66,10 +76,16 @@ main() {
 
   step "Privacy permissions"
   # macOS only lets you grant these yourself; the apps just started from login items have asked for theirs
-  open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
-  read -r -p "Under Accessibility, turn on AeroSpace, BetterDisplay, Raycast and Codex, then press Return: " _
-  open "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
-  read -r -p "Under Screen & System Audio Recording, turn on CleanShot X and Codex, then press Return: " _
+  if open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"; then
+    read -r -p "Under Accessibility, turn on AeroSpace, BetterDisplay, Raycast and any other app that asked, then press Return: " _
+  else
+    failed+=("Privacy_Accessibility settings")
+  fi
+  if open "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"; then
+    read -r -p "Under Screen & System Audio Recording, turn on CleanShot X and any other app that asked, then press Return: " _
+  else
+    failed+=("Privacy_ScreenCapture settings")
+  fi
 
   if [ ${#failed[@]} -gt 0 ]; then
     echo "These steps reported errors above; fix them and run them again: ${failed[*]}" >&2

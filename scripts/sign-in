@@ -24,7 +24,9 @@ sign_in() {
 claude_signed_in() { claude auth status 2>/dev/null | grep -q '"loggedIn": true'; }
 codex_signed_in() { codex login status 2>&1 | grep -q 'Logged in'; }
 cursor_signed_in() { cursor-agent status 2>&1 | grep -q 'Logged in'; }
-amp_signed_in() { [ -s "$HOME/.local/share/amp/secrets.json" ]; }
+amp_signed_in() { # amp logout removes the server's key from secrets.json but can leave the file
+  python3 -I -c 'import json, os, sys; d = json.load(open(os.path.expanduser("~/.local/share/amp/secrets.json"))); sys.exit(0 if d.get("apiKey@https://ampcode.com/") else 1)'
+}
 
 sign_in gh gh auth status -- gh auth login --web --git-protocol https --hostname github.com
 sign_in claude claude_signed_in -- claude auth login

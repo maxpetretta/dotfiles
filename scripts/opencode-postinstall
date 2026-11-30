@@ -1,8 +1,0 @@
-#!/bin/sh
-# Run the pinned OpenCode package's postinstall, which links its platform binary, run by ./install.
-# mise's npm backend skips package scripts, so a fresh install of OpenCode doesn't run until this does.
-set -u
-command -v mise >/dev/null || exit 0
-root=$(mise where npm:@opencode/cli 2>/dev/null) || exit 0
-"$root/node_modules/.bin/opencode" --version >/dev/null 2>&1 && exit 0
-cd "$root/node_modules/@opencode/cli" && mise exec -- node ./postinstall.mjs

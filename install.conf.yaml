@@ -71,9 +71,6 @@
     - command: /bin/sh -c 'if command -v mise >/dev/null; then mise install; fi'
       description: Installing mise tools
       stderr: true
-    - command: scripts/opencode-postinstall
-      description: Linking the OpenCode binary that mise's install skips
-      stderr: true
     - command: /bin/sh -c 'if command -v pi >/dev/null; then pi update --models; fi'
       description: Refreshing Pi model catalogs so its default model resolves
       stderr: true
