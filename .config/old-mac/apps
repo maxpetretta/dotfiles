@@ -1,0 +1,15 @@
+# Apps whose settings scripts/copy-app-settings copies from the old Mac, one per line:
+# <bundle id>|<Application Support folder name, when it isn't the bundle id>
+# Their files can hold licenses and keys: they're copied Mac to Mac and never into this repo.
+com.stonerl.Thaw|Thaw
+pl.maketheweb.cleanshotx|CleanShot X
+me.saffer.sill.mac|Sill
+app.spokenly|Spokenly
+pro.betterdisplay.BetterDisplay|BetterDisplay
+com.superlogical.rex|Rex
+com.timpler.screenstudio|Screen Studio
+com.tinyapp.TablePlus|TablePlus
+org.herf.Flux|Flux
+com.maxpetretta.orchard.mac|Orchard
+# Ardia's Chromium profile; site sign-ins don't carry over, since their key stays in the old Mac's keychain
+com.ardia.browser|

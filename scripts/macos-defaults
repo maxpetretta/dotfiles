@@ -12,6 +12,26 @@ defaults write com.apple.dock mru-spaces -bool false
 defaults write com.apple.dock expose-group-apps -bool true
 # Bottom-right hot corner off
 defaults write com.apple.dock wvous-br-corner -int 1
+# Unpin every app and leave only Downloads beside Trash, once per Mac: the marker keeps a later run
+# from unpinning apps added since
+dock_marker="$HOME/.local/state/dotfiles/dock-cleared"
+if [ ! -e "$dock_marker" ]; then
+  defaults write com.apple.dock persistent-apps -array
+  defaults write com.apple.dock persistent-others -array "<dict>
+    <key>tile-data</key><dict>
+      <key>file-data</key><dict>
+        <key>_CFURLString</key><string>file://$HOME/Downloads/</string>
+        <key>_CFURLStringType</key><integer>15</integer>
+      </dict>
+      <key>arrangement</key><integer>2</integer>
+      <key>displayas</key><integer>0</integer>
+      <key>showas</key><integer>0</integer>
+    </dict>
+    <key>tile-type</key><string>directory-tile</string>
+  </dict>"
+  mkdir -p "$(dirname "$dock_marker")"
+  touch "$dock_marker"
+fi
 # Turn off "Displays have separate Spaces", as AeroSpace recommends
 defaults write com.apple.spaces spans-displays -bool true
 

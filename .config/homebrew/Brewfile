@@ -159,7 +159,7 @@ brew "summarize"
 # Tool to enforce Swift style and conventions
 brew "swiftlint"
 # Easiest, most secure way to use WireGuard and 2FA
-brew "tailscale", restart_service: :changed
+brew "tailscale" # tailscaled needs root: bootstrap starts it with sudo brew services
 # Send macOS User Notifications from the command-line
 brew "terminal-notifier"
 # Terminal multiplexer
@@ -193,8 +193,12 @@ cask "1password-cli"
 cask "nikitabobko/tap/aerospace"
 # Coding agent and development environment
 cask "amp-app"
+# Terminal interface for Antigravity agents (agy)
+cask "antigravity-cli"
 # On-device voice dictation
 cask "anomaly-hex"
+# Chromium-based web browser with a vertical tab sidebar
+cask "ardia"
 # Data backup and storage service
 cask "backblaze"
 # Menu bar icon organiser
@@ -315,7 +319,6 @@ vscode "tyriar.sort-lines"
 vscode "waderyan.gitblame"
 vscode "yoavbls.pretty-ts-errors"
 cargo "ck-search"
-uv "hindsight-embed", with: ["hindsight-api==0.8.6"]
 npm "@tobilu/qmd"
 npm "corepack"
 npm "hunkdiff"

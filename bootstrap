@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Set up a new Mac from scratch: Homebrew (which installs the Xcode command line tools), Claude Code,
 # this repo in ~/dev/dotfiles, ./install, fish as the login shell, the macOS defaults, secrets from
-# 1Password, fonts and Raycast settings from iCloud Drive, login items, CLI sign-ins and privacy
-# permissions. It stops for the steps only you can do. Safe to run again. On a fresh Mac:
+# 1Password, fonts and Raycast settings from iCloud Drive, login items, CLI sign-ins, Tailscale, Orchard
+# and Rex, ~/dev and app settings from an old Mac (optional), Memo's runtime, a second ./install, a
+# check that each agent CLI starts, and privacy permissions. It stops for the steps only you can do.
+# Safe to run again. On a fresh Mac:
 #   curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstrap | bash
 set -euo pipefail
 
@@ -89,6 +91,34 @@ main() {
   step "Sign in to the CLIs"
   run scripts/sign-in
 
+  step "Tailscale"
+  # tailscaled needs root, so Homebrew can't run it as a user service; tailscale up opens a sign-in link
+  if command -v tailscale >/dev/null && ! tailscale status >/dev/null 2>&1; then
+    brew services stop tailscale >/dev/null 2>&1 || true
+    run sudo brew services start tailscale
+    run sudo tailscale up
+  fi
+
+  step "Orchard and Rex"
+  # Neither is on Homebrew or the App Store; each updates itself from its Sparkle feed once installed
+  run scripts/install-sparkle-app /Applications/Orchard.app \
+    https://pub-7441948b2be749738b40c524f5da0684.r2.dev/appcast.xml TNJ6G29937
+  run scripts/install-sparkle-app /Applications/Rex.app \
+    https://blob.superlogical.com/public/rex-app/preview-arm64/appcast.xml AG92C3PT77
+
+  step "~/dev and app settings from the old Mac (optional)"
+  run scripts/copy-dev
+
+  # Memo before anything can start a Claude or Codex session: their hooks run Memo's hooks.py
+  step "Memo"
+  run scripts/install-memo
+
+  step "./install again (MCP servers that run from ~/dev)"
+  run ./install
+
+  step "Agent CLIs"
+  run scripts/check-agents
+
   step "Privacy permissions"
   # macOS only lets you grant these yourself; the apps just started from login items have asked for theirs
   if open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"; then
@@ -108,9 +138,8 @@ main() {
   fi
   cat <<'EOF'
 
-Done. Log out and back in so the keyboard, trackpad and login shell settings take effect. Then copy
-~/dev from the old Mac, run ./install again for the codex-computer-use MCP server, and run the Memo,
-Orchard and Rex installers.
+Done. Log out and back in so the keyboard, trackpad and login shell settings take effect. Memo's
+machine identity, vault and LaunchAgents are yours to set up; see ~/dev/memo/docs/MULTI_MACHINE.md.
 EOF
 }
 

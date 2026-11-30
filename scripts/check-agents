@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Check that each agent CLI starts with its linked config and MCP servers, run by ./bootstrap after
+# Memo and Orchard are installed (their hooks and MCP servers live there). For each CLI it lists the
+# MCP servers it loaded, where the CLI can, then sends one short prompt. A CLI that isn't installed
+# counts as a failure. Prints a summary and exits nonzero if any check failed.
+set -uo pipefail
+PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:/opt/homebrew/bin:$PATH"
+prompt='Reply with exactly: OK'
+cd "$HOME" || exit # outside any repo, so no project config changes what's checked
+# Run as a fresh terminal would, even from inside an agent session: Claude Code's environment
+# (ANTHROPIC_BASE_URL and its CLAUDE_CODE_* variables) changes which backend other CLIs use
+for var in $(compgen -v | grep -E '^(ANTHROPIC_BASE_URL|CLAUDECODE|CLAUDE_CODE_.*)$'); do unset "$var"; done
+failed=()
+
+# check <name> <mcp list command or -> -- <prompt command...>
+check() {
+  local name=$1 mcp=$2
+  shift 3
+  printf '\n==> %s\n' "$name"
+  if ! command -v "${1%% *}" >/dev/null; then
+    echo "$1 isn't installed"
+    failed+=("$name (not installed)")
+    return
+  fi
+  if [ "$mcp" != - ] && ! eval "$mcp"; then
+    failed+=("$name (MCP servers)")
+  fi
+  local out
+  if out=$(timeout 180 "$@" </dev/null 2>&1) && grep -q 'OK' <<<"$out"; then
+    echo "prompt: OK"
+  else
+    printf 'prompt failed:\n%s\n' "$(tail -n 15 <<<"$out")"
+    failed+=("$name (prompt)")
+  fi
+}
+
+check claude 'claude mcp list' -- claude -p "$prompt"
+check codex 'codex mcp list' -- codex exec --skip-git-repo-check "$prompt"
+check pi 'pi mcp list' -- pi -p "$prompt"
+check amp 'amp mcp list' -- amp -x "$prompt"
+check opencode 'opencode mcp list' -- opencode run "$prompt"
+check agy - -- agy -p "$prompt" --print-timeout 150s
+
+if [ ${#failed[@]} -gt 0 ]; then
+  printf '\nThese agent checks failed: %s\n' "${failed[*]}" >&2
+  exit 1
+fi
+printf '\nEvery agent CLI started and answered\n'

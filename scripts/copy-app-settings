@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Copy app settings from an old Mac over SSH, run by scripts/copy-dev.
+# Usage: scripts/copy-app-settings <host> [bundle id...] (every app in the list when no ids are given)
+# For each app in .config/old-mac/apps it quits the app here, copies ~/Library/Preferences/<id>.plist
+# and the app's Application Support folders (by bundle id and by name, where they exist on the old
+# Mac), restarts cfprefsd so the copied preferences are read, and opens the app again. The old Mac's
+# copy replaces this Mac's, so run it before setting these apps up by hand.
+#
+# Caches, logs and lock files stay behind, and so does Rex's tsnet folder: it's Rex's own Tailscale
+# node, and two Macs can't share one. A folder over 1 GB is left out and reported. These files can
+# hold licenses and keys, so they go straight from Mac to Mac and never into this repo.
+set -euo pipefail
+
+host=${1:?usage: $0 <host> [bundle id...]}
+shift
+only=" $* " # bundle ids to copy; all of them when none are given
+list="$(cd "$(dirname "$0")/.." && pwd)/.config/old-mac/apps"
+rsync=/opt/homebrew/bin/rsync
+max_kb=$((1024 * 1024))
+leave_out=(Cache/ Caches/ GPUCache/ DawnWebGPUCache/ DawnGraphiteCache/ ShaderCache/ GrShaderCache/
+  Code\ Cache/ CacheStorage/ Temp/ Logs/ '*.lock' lockfile /tsnet/)
+status=0
+
+flags=(-a)
+remote() { ssh "$host" /bin/bash -s; } # the old Mac's login shell may be fish
+if remote <<<'test -x /opt/homebrew/bin/rsync'; then flags+=(-X --rsync-path=/opt/homebrew/bin/rsync); fi
+filters=()
+for p in "${leave_out[@]}"; do filters+=(--exclude="$p"); done
+
+running() { [ -n "$(lsappinfo find bundleID="$1" 2>/dev/null)" ]; }
+
+copied=()
+while IFS='|' read -r -u 3 id name; do
+  case $id in '' | '#'*) continue ;; esac
+  [ "$only" = "  " ] || case $only in *" $id "*) ;; *) continue ;; esac
+  # What the old Mac has for this app: the plist, then each folder with its size in KB
+  have=$(remote <<EOF
+cd ~/Library
+[ -f "Preferences/$id.plist" ] && echo "plist"
+for d in "$id" "$name"; do
+  [ -n "\$d" ] && [ -d "Application Support/\$d" ] && printf 'dir\t%s\t%s\n' "\$(du -sk "Application Support/\$d" | cut -f1)" "\$d"
+done
+true
+EOF
+  )
+  if [ -z "$have" ]; then
+    echo "$id: nothing on $host"
+    continue
+  fi
+
+  printf '\n==> %s\n' "${name:-$id}"
+  was_running=false
+  if running "$id"; then
+    was_running=true
+    osascript -e "tell application id \"$id\" to quit" >/dev/null || true
+    for _ in $(seq 20); do running "$id" || break; sleep 0.5; done
+    if running "$id"; then
+      echo "$id didn't quit; skipped" >&2
+      status=1
+      continue
+    fi
+  fi
+
+  if grep -qx plist <<<"$have"; then
+    "$rsync" "${flags[@]}" "$host:Library/Preferences/$id.plist" "$HOME/Library/Preferences/" || status=1
+  fi
+  while IFS=$'\t' read -r kind kb dir; do
+    [ "$kind" = dir ] || continue
+    if [ "$kb" -gt "$max_kb" ]; then
+      echo "Application Support/$dir is $((kb / 1024)) MB on $host, over 1 GB: left out, copy it by hand if you want it" >&2
+      continue
+    fi
+    mkdir -p "$HOME/Library/Application Support/$dir"
+    "$rsync" "${flags[@]}" "${filters[@]}" "$host:Library/Application Support/$dir/" \
+      "$HOME/Library/Application Support/$dir/" || status=1
+    echo "copied Application Support/$dir"
+  done <<<"$have"
+  copied+=("$id|$was_running")
+done 3<"$list" # fd 3: ssh and rsync below must not read the list
+
+# cfprefsd caches preferences in memory; restart it so apps read the copied plists
+killall cfprefsd 2>/dev/null || true
+
+for entry in "${copied[@]}"; do
+  id=${entry%|*}
+  if open -b "$id" 2>/dev/null; then
+    echo "opened $id"
+  elif [ "${entry#*|}" = true ]; then
+    echo "$id was running but won't open again" >&2
+    status=1
+  else
+    echo "$id isn't installed here; its settings are in place for when it is"
+  fi
+done
+exit "$status"

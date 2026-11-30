@@ -1,0 +1,39 @@
+#!/bin/sh
+# Install a Mac app from its Sparkle update feed, run by ./bootstrap for apps that aren't on Homebrew
+# or the App Store. Usage: scripts/install-sparkle-app <app path> <appcast URL> <Developer ID team>
+#   Rex:     /Applications/Rex.app https://blob.superlogical.com/public/rex-app/preview-arm64/appcast.xml AG92C3PT77
+#   Orchard: /Applications/Orchard.app https://pub-7441948b2be749738b40c524f5da0684.r2.dev/appcast.xml TNJ6G29937
+# It does nothing when the app is already there: once installed, the app updates itself from the same
+# feed. It takes the newest DMG in the feed, and copies the app in only if it's notarized and signed
+# by the given team.
+set -eu
+[ $# -eq 3 ] || { echo "usage: $0 <app path> <appcast URL> <Developer ID team>" >&2; exit 64; }
+app=$1 feed=$2 team=$3
+name=$(basename "$app")
+
+if [ -d "$app" ]; then
+  echo "${name%.app} is already installed"
+  exit 0
+fi
+
+# The feed lists the newest build first
+url=$(curl -fsSL "$feed" | sed -n 's/.*<enclosure url="\([^"]*\.dmg\)".*/\1/p' | head -n 1)
+[ -n "$url" ] || { echo "No DMG found in $feed" >&2; exit 1; }
+
+tmp=$(mktemp -d)
+mnt="$tmp/mnt"
+trap 'hdiutil detach -quiet "$mnt" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+echo "Downloading $url"
+curl -fsSL -o "$tmp/app.dmg" "$url"
+mkdir "$mnt"
+hdiutil attach -quiet -nobrowse -readonly -mountpoint "$mnt" "$tmp/app.dmg"
+[ -d "$mnt/$name" ] || { echo "The DMG has no $name" >&2; exit 1; }
+
+codesign --verify --deep --strict "$mnt/$name"
+signer=$(codesign -dv "$mnt/$name" 2>&1 | sed -n 's/^TeamIdentifier=//p')
+[ "$signer" = "$team" ] || { echo "$name is signed by team '$signer', not $team" >&2; exit 1; }
+spctl --assess --type execute "$mnt/$name"
+
+ditto "$mnt/$name" "$app"
+plist="$app/Contents/Info.plist"
+echo "installed $app ($(defaults read "$plist" CFBundleShortVersionString), build $(defaults read "$plist" CFBundleVersion))"

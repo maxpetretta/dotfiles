@@ -1,0 +1,25 @@
+#!/bin/sh
+# Install Memo's Codex and Claude Code adapter runtime from ~/dev/memo, run by ./bootstrap after ~/dev
+# arrives from the old Mac (it clones the repo when it didn't). The hooks in .config/claude/settings.json
+# and .config/codex/hooks.json, and the memo MCP servers for Codex and Antigravity, run from this runtime
+# with mise's Python 3.13, which needs tiktoken. Safe to run again: it updates the runtime in place.
+#
+# The hooks do nothing until the runtime exists, so nothing breaks before this runs. Memo's machine
+# identity, its vault (~/.memo) and its LaunchAgents are per-machine choices this leaves to you; see
+# ~/dev/memo/docs/MULTI_MACHINE.md.
+set -eu
+repo="$HOME/dev/memo"
+python="$HOME/.local/share/mise/installs/python/3.13/bin/python3"
+PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+
+[ -d "$repo/.git" ] || gh repo clone maxpetretta/memo "$repo"
+[ -x "$python" ] || { echo "mise's Python 3.13 isn't installed; run ./install first" >&2; exit 1; }
+"$python" -c 'import tiktoken' 2>/dev/null || "$python" -m pip install --quiet tiktoken
+installer="$repo/integrations/codex/install.sh"
+[ -x "$installer" ] || { echo "$installer is missing; update $repo to a Memo that has it" >&2; exit 1; }
+
+MEMO_PYTHON_BIN=$python \
+  MEMO_MCP_NODE_BIN="$HOME/.local/share/mise/installs/node/22.23.1/bin/node" \
+  MEMO_BUN_BIN="$HOME/.local/share/mise/installs/bun/1.3.14/bin/bun" \
+  "$installer" >/dev/null
+echo "Memo's adapter runtime is installed in ~/.local/share/memo/codex-integration"

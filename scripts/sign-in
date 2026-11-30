@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sign in to each CLI that isn't signed in yet, one after another, run by ./bootstrap. Each opens
+# Sign in to each CLI that isn't signed in yet (gh, Claude Code, Codex, Cursor, Amp, Antigravity), one after another, run by ./bootstrap. Each opens
 # the browser. CLIs that aren't installed are skipped.
 set -uo pipefail
 PATH="$HOME/.local/bin:$PATH"
@@ -24,6 +24,8 @@ sign_in() {
 claude_signed_in() { claude auth status 2>/dev/null | grep -q '"loggedIn": true'; }
 codex_signed_in() { codex login status 2>&1 | grep -q 'Logged in'; }
 cursor_signed_in() { cursor-agent status 2>&1 | grep -q 'Logged in'; }
+# agy has no status command and signs in on its first prompt, printing a Google link to open
+agy_signed_in() { timeout 30 agy -p 'Reply with exactly: OK' </dev/null 2>/dev/null | grep -q OK; }
 amp_signed_in() { # amp logout removes the server's key from secrets.json but can leave the file
   python3 -I -c 'import json, os, sys; d = json.load(open(os.path.expanduser("~/.local/share/amp/secrets.json"))); sys.exit(0 if d.get("apiKey@https://ampcode.com/") else 1)'
 }
@@ -33,4 +35,5 @@ sign_in claude claude_signed_in -- claude auth login
 sign_in codex codex_signed_in -- codex login
 sign_in cursor-agent cursor_signed_in -- cursor-agent login
 sign_in amp amp_signed_in -- amp login
+sign_in agy agy_signed_in -- agy -p 'Reply with exactly: OK'
 exit "$status"
