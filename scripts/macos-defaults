@@ -1,0 +1,39 @@
+#!/bin/sh
+# Apply the macOS settings this Mac uses, run by ./bootstrap. Safe to run again. Some settings take
+# effect only after logging out and back in.
+set -eu
+
+# Dock: autohide, larger icons, no recent apps, and keep Spaces in a fixed order (AeroSpace relies on it)
+defaults write com.apple.dock autohide -bool true
+defaults write com.apple.dock tilesize -int 79
+defaults write com.apple.dock show-recents -bool false
+defaults write com.apple.dock mru-spaces -bool false
+# Group windows by app in Mission Control, which AeroSpace recommends
+defaults write com.apple.dock expose-group-apps -bool true
+# Bottom-right hot corner off
+defaults write com.apple.dock wvous-br-corner -int 1
+# Turn off "Displays have separate Spaces", as AeroSpace recommends
+defaults write com.apple.spaces spans-displays -bool true
+
+# Finder: list view, new windows open Recents, show every file extension
+defaults write com.apple.finder FXPreferredViewStyle -string Nlsv
+defaults write com.apple.finder NewWindowTarget -string PfAF
+defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+
+# Keyboard: fast key repeat, no auto-capitalization or double-space period
+defaults write NSGlobalDomain KeyRepeat -int 2
+defaults write NSGlobalDomain InitialKeyRepeat -int 25
+defaults write NSGlobalDomain NSAutomaticCapitalizationEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
+
+# Appearance and windows: dark mode, and ctrl-cmd-drag moves a window from anywhere in it
+defaults write NSGlobalDomain AppleInterfaceStyle -string Dark
+defaults write NSGlobalDomain NSWindowShouldDragOnGesture -bool true
+
+# Trackpad: no tap to click or three-finger drag, slightly slower tracking
+defaults write com.apple.AppleMultitouchTrackpad Clicking -bool false
+defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerDrag -bool false
+defaults write NSGlobalDomain com.apple.trackpad.scaling -float 0.875
+
+killall Dock Finder SystemUIServer 2>/dev/null || true
+echo "macOS defaults applied; log out and back in for keyboard and trackpad settings"

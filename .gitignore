@@ -20,6 +20,7 @@
 # Mise
 .config/mise/*
 !.config/mise/config.toml
+!.config/mise/default-npm-packages
 
 # OpenCode
 .config/opencode/*
@@ -32,12 +33,15 @@
 .config/claude/*
 !.config/claude/CLAUDE.md
 !.config/claude/settings.json
+!.config/claude/skills
+!.config/claude/themes
 
 # Codex
 .codex/
 .config/codex/*
 !.config/codex/AGENTS.md
 !.config/codex/config.toml
+!.config/codex/hooks.json
 !.config/codex/rules
 !.config/codex/rules/**
 !.config/codex/skills

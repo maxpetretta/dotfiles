@@ -27,15 +27,19 @@
     ~/.agents/skills/pr-description: .config/agents/skills/pr-description
     ~/.agents/skills/skill-audit: .config/agents/skills/skill-audit
     ~/.claude/CLAUDE.md: .config/claude/CLAUDE.md
+    ~/.claude/skills/codex-computer-use: .config/claude/skills/codex-computer-use
     ~/.claude/skills/cross-review: .config/agents/skills/cross-review
     ~/.claude/skills/health: .config/agents/skills/health
     ~/.claude/skills/pr-description: .config/agents/skills/pr-description
     ~/.claude/skills/skill-audit: .config/agents/skills/skill-audit
     ~/.claude/settings.json: .config/claude/settings.json
+    ~/.claude/themes: .config/claude/themes
     ~/.codex/AGENTS.md: .config/codex/AGENTS.md
     ~/.codex/config.toml: .config/codex/config.toml
+    ~/.codex/hooks.json: .config/codex/hooks.json
     ~/.codex/rules/destructive.rules: .config/codex/rules/destructive.rules
     ~/.codex/rules/read-only.rules: .config/codex/rules/read-only.rules
+    ~/.codex/skills/use-1password: .config/codex/skills/use-1password
     ~/.codex/skills/use-github-cli: .config/codex/skills/use-github-cli
     ~/.gemini/AGENTS.md: .config/antigravity/AGENTS.md # Antigravity CLI
     ~/.gemini/antigravity-cli/settings.json: .config/antigravity/settings.json
@@ -46,7 +50,10 @@
 
     # Files
     ~/.bashrc: .config/bash/.bashrc
+    ~/.config/git/attributes: .config/git/attributes
+    ~/.config/git/ignore: .config/git/ignore
     ~/.config/starship.toml: .config/starship/starship.toml
+    ~/.default-npm-packages: .config/mise/default-npm-packages # mise installs these with each Node version
     ~/.gitconfig: .config/git/.gitconfig
     ~/.tmux.conf: .config/tmux/.tmux.conf
     "~/Library/Application Support/lazygit/config.yml": .config/lazygit/config.yml
@@ -61,10 +68,16 @@
         brew bundle check --no-upgrade --file=.config/homebrew/Brewfile >/dev/null || brew bundle install --no-upgrade --file=.config/homebrew/Brewfile,
         Installing Homebrew packages,
       ]
+    - command: /bin/sh -c 'if command -v mise >/dev/null; then mise install; fi'
+      description: Installing mise tools
+      stderr: true
     - command: /bin/sh -c 'if command -v pi >/dev/null; then pi update --models; fi'
       description: Refreshing Pi model catalogs so its default model resolves
       stderr: true
     - [test -x ~/.local/bin/ac-nosleep-helper || scripts/build-ac-nosleep-helper, Building the ac-nosleep helper]
+    - command: scripts/install-claude-mcp
+      description: Adding Claude Code MCP servers
+      stderr: true
     - command: scripts/install-launch-agents
       description: Installing LaunchAgents
       stderr: true

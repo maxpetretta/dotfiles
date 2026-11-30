@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Set up a new Mac from scratch: Xcode command line tools, Homebrew, this repo in ~/dev/dotfiles,
+# ./install, fish as the login shell and the macOS defaults. Safe to run again. On a fresh Mac:
+#   curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstrap | bash
+set -euo pipefail
+
+repo_url=https://github.com/maxpetretta/dotfiles.git
+dir="$HOME/dev/dotfiles"
+step() { printf '\n==> %s\n' "$*"; }
+
+step "Xcode command line tools"
+if ! xcode-select -p >/dev/null 2>&1; then
+  xcode-select --install || true
+  echo "Finish the installer window; waiting for it..."
+  until xcode-select -p >/dev/null 2>&1; do sleep 5; done
+fi
+
+step "Homebrew"
+if [ ! -x /opt/homebrew/bin/brew ]; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+step "dotfiles in $dir"
+if [ ! -d "$dir/.git" ]; then
+  mkdir -p "$(dirname "$dir")"
+  git clone --recurse-submodules "$repo_url" "$dir"
+fi
+cd "$dir"
+
+step "App Store"
+# brew bundle installs the Mac App Store apps in the Brewfile through mas, which can't sign in itself
+if [ -e /dev/tty ]; then
+  open -a "App Store" || true
+  read -r -p "Sign in to the App Store, then press Return to continue: " _ </dev/tty || true
+fi
+
+step "./install (links, Homebrew packages, mise tools, LaunchAgents)"
+./install || echo "./install reported errors; fix them and run ./install again" >&2
+
+step "fish as the login shell"
+fish=/opt/homebrew/bin/fish
+if [ -x "$fish" ]; then
+  grep -qx "$fish" /etc/shells || echo "$fish" | sudo tee -a /etc/shells >/dev/null
+  [ "$(dscl . -read "/Users/$USER" UserShell | awk '{print $2}')" = "$fish" ] || chsh -s "$fish"
+fi
+
+step "macOS defaults"
+scripts/macos-defaults
+
+cat <<'EOF'
+
+Done. What's left is in the README under "After bootstrap": signing in to apps, Raycast settings,
+secrets and the repos in ~/dev.
+EOF

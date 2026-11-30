@@ -1,0 +1,5 @@
+.env* filter=dotenvx.protect
+*.env filter=dotenvx.protect
+.flaskenv filter=dotenvx.protect
+.dev.vars* filter=dotenvx.protect
+**/.env.d/* filter=dotenvx.protect
