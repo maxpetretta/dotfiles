@@ -46,11 +46,11 @@ On a Mac that already has Homebrew and this repo in `~/dev/dotfiles`, run:
 
 ## Per-Mac differences
 
-Every Mac shares one config. A Mac that needs less of it gets a file in `.config/hosts` named for its `scutil --get LocalHostName`, which `./install`'s Homebrew step, `scripts/install-launch-agents`, `scripts/login-items` and `./snapshot` source through `scripts/host-settings`. It can set `HOMEBREW_BUNDLE_BREW_SKIP`, `HOMEBREW_BUNDLE_CASK_SKIP` and `HOMEBREW_BUNDLE_MAS_SKIP` (Brewfile names or App Store ids, space-separated), `host_disabled_agents` (LaunchAgents to keep off, on top of `disabled`) and `host_skip_login_items`. On a Mac with a hosts file, `./snapshot` leaves the Brewfile alone, since a dump there would drop the skipped entries for every Mac.
+Every Mac shares one config. A Mac that needs less of it gets a file in `.config/hosts` named for its `scutil --get LocalHostName`, which `./install`'s Homebrew and mise steps, `scripts/install-launch-agents`, `scripts/login-items` and `./snapshot` source through `scripts/host-settings`. It can set `HOMEBREW_BUNDLE_BREW_SKIP`, `HOMEBREW_BUNDLE_CASK_SKIP` and `HOMEBREW_BUNDLE_MAS_SKIP` (Brewfile names or App Store ids, space-separated), `HOMEBREW_BUNDLE_TAP_SKIP`, `MISE_DISABLE_TOOLS`, `host_disabled_agents` (LaunchAgents to keep off, on top of `disabled`) and `host_skip_login_items`. On a Mac with a hosts file, `./snapshot` leaves the Brewfile alone, since a dump there would drop the skipped entries for every Mac.
 
 The Mac mini runs everything. The MacBook Air (`mba15`) does web development and reaches the Mini over Rex and Tailscale; `.config/hosts/mba15.sh` keeps off:
 
-- the iOS tools `asc`, `swiftlint`, `xcodegen` and `xcodebuildmcp`, and the App Store apps Xcode and TestFlight
+- the iOS tools `asc`, `swiftlint`, `xcodegen`, `xcodebuildmcp` (and its tap) and `periphery` (from mise), and the App Store apps Xcode and TestFlight
 - the codex-remote and display-blackout LaunchAgents (ac-nosleep stays on)
 - Orchard as a login item, since the Orchard home runs on the Mini
 
