@@ -24,7 +24,7 @@ main() {
 
   step "Amp CLI"
   # The Brewfile's amp-app cask is the desktop app; the CLI installs into ~/.amp/bin
-  command -v amp >/dev/null || run bash -c "curl -fsSL https://ampcode.com/install.sh | bash"
+  command -v amp >/dev/null || run bash -o pipefail -c "curl -fsSL https://ampcode.com/install.sh | bash"
 
   step "dotfiles in $dir"
   if [ ! -d "$dir/.git" ]; then
