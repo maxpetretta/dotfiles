@@ -58,12 +58,12 @@ main() {
     # Check for accounts first: op vault list with none asks on the terminal to add one by hand,
     # which can't finish for an account with a passkey or security key
     op_ready() {
-      op account list --format json </dev/null 2>/dev/null | grep -q '"url"' &&
+      op account list --format json </dev/null 2>/dev/null | grep '"url"' >/dev/null &&
         op vault list </dev/null >/dev/null 2>&1
     }
     until op_ready; do
-      if op account list --debug </dev/null 2>&1 | grep -q 'settings file.*operation not permitted'; then
-        echo "macOS won't let this terminal read 1Password's data. In System Settings > Privacy & Security > Files & Folders, turn on \"Data shared by 1Password\" for this terminal app, or give it Full Disk Access. Then quit the terminal (Cmd-Q), reopen it and run scripts/restore-secrets." >&2
+      if op account list --debug </dev/null 2>&1 | grep 'settings file.*operation not permitted' >/dev/null; then
+        echo "macOS won't let this terminal read 1Password's data. In System Settings > Privacy & Security > Files & Folders, turn on \"Data shared by 1Password\" for this terminal app, or give it Full Disk Access. Once bootstrap finishes, quit the terminal (Cmd-Q), reopen it and run ~/dev/dotfiles/scripts/restore-secrets." >&2
         answer=blocked
         break
       fi
