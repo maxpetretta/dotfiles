@@ -4,7 +4,7 @@ This repo contains configuration files that match my current Mac setup. Packages
 
 ## New Mac
 
-On a fresh Mac, run:
+On a fresh Mac, first turn on Full Disk Access for your terminal app in System Settings → Privacy & Security, then quit and reopen it. Without it macOS hides 1Password's data from the terminal, so the 1Password CLI reports "No accounts configured" even with the app integration on. Then run:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstrap | bash

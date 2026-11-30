@@ -11,6 +11,14 @@ dir="$HOME/dev/dotfiles"
 step() { printf '\n==> %s\n' "$*"; }
 
 main() {
+  # macOS hides other apps' data from a terminal without Full Disk Access, so op can't find the
+  # 1Password app. The grant only reaches a terminal started after it, so stop here until then.
+  if [ -d "$HOME/Library/Safari" ] && ! ls "$HOME/Library/Safari" >/dev/null 2>&1; then
+    open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles" || true
+    echo "Turn on Full Disk Access for this terminal app in System Settings, quit the terminal (Cmd-Q), reopen it and run bootstrap again." >&2
+    exit 1
+  fi
+
   step "Homebrew and the Xcode command line tools"
   if [ ! -x /opt/homebrew/bin/brew ]; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -55,7 +63,8 @@ main() {
   if command -v op >/dev/null; then
     open -a 1Password || true
     local answer=
-    until op vault list >/dev/null 2>&1; do
+    # No input for op: without the app integration it asks to add an account by hand, which can't finish here
+    until op vault list </dev/null >/dev/null 2>&1; do
       read -r -p "Sign in to 1Password and turn on Settings > Developer > Integrate with 1Password CLI, then press Return (or type skip): " answer
       [ "$answer" = skip ] && break
     done
