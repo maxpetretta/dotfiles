@@ -35,5 +35,6 @@ zoxide init fish --cmd cd | source
 
 # Blastoff
 if status is-interactive
+    source ~/.config/fish/colors.fish
     starship init fish | source
 end

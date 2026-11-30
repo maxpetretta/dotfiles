@@ -24,6 +24,7 @@ curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstr
 - checks that Claude Code, Codex, Pi, Amp, OpenCode and the Antigravity CLI each start with their linked config and answer a prompt, listing their MCP servers where they can (`scripts/check-agents`)
 - makes Ardia the default browser with `defaultbrowser`; macOS asks you to confirm it in a dialog
 - opens the Accessibility and Screen Recording settings for you to approve apps
+- asks you to keep `~/dev`, the tool caches (`~/.cache`, `~/.cargo`, `~/.npm`, `~/.bun`, `~/.local`, `~/Library/Caches`), agent state (`~/.claude`, `~/.codex`) and Xcode's DerivedData and simulators out of Spotlight (`scripts/spotlight-exclusions`): it lists the ones Spotlight still indexes and opens Spotlight settings for you to add them under Search Privacy. macOS keeps that list in a file SIP protects even from root with Full Disk Access, and no command changes it
 
 It stops for the steps only you can do, and lists any step that failed at the end. Each script runs again on its own, and so does `bootstrap`.
 

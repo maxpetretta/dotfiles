@@ -1,0 +1,37 @@
+#!/bin/sh
+# List the folders Spotlight should skip that it still indexes, and open its settings to add them,
+# run by ./bootstrap. Safe to run again. macOS keeps the list in a file that SIP protects even from
+# root with Full Disk Access, and no command changes it, so you add the folders by hand.
+set -eu
+
+# Xcode finds dSYMs through Spotlight to symbolicate crash reports, so its Archives stay indexed
+set -- \
+  "$HOME/dev" \
+  "$HOME/.bun" \
+  "$HOME/.cache" \
+  "$HOME/.cargo" \
+  "$HOME/.claude" \
+  "$HOME/.codex" \
+  "$HOME/.local" \
+  "$HOME/.npm" \
+  "$HOME/Library/Caches" \
+  "$HOME/Library/Developer/CoreSimulator" \
+  "$HOME/Library/Developer/Xcode/DerivedData"
+
+indexed=
+for folder do
+  # A folder that doesn't exist yet is left for a later run; Spotlight finds nothing in one it skips
+  [ -d "$folder" ] || continue
+  [ "$(mdfind -onlyin "$folder" -count 'kMDItemFSName == "*"')" -gt 0 ] || continue
+  indexed="$indexed  $folder
+"
+done
+
+if [ -z "$indexed" ]; then
+  echo "Spotlight already skips these folders"
+  exit 0
+fi
+printf 'In Spotlight settings, click Search Privacy and add these folders (Cmd-Shift-G in the picker takes a path):\n%s' "$indexed"
+open "x-apple.systempreferences:com.apple.Spotlight-Settings.extension"
+printf 'Press Return when done: '
+read -r _

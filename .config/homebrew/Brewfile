@@ -57,6 +57,8 @@ brew "fd"
 brew "ffmpeg"
 # User-friendly command-line shell for UNIX-like operating systems
 brew "fish"
+# Plugin manager for the Fish shell
+brew "fisher"
 # Command-line fuzzy finder written in Go
 brew "fzf"
 # GitHub command-line tool
@@ -141,6 +143,8 @@ brew "ykman"
 brew "yt-dlp"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
+# Lightweight window border system for macOS, used with AeroSpace
+brew "felixkratz/formulae/borders", trusted: true, start_service: true
 # Model Context Protocol server for Xcode project workflows
 brew "getsentry/xcodebuildmcp/xcodebuildmcp", trusted: true
 # Password manager that keeps all passwords secure behind one password
