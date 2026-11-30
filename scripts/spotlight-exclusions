@@ -9,33 +9,32 @@ plist=/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist
 pb=/usr/libexec/PlistBuddy
 
 # Xcode finds dSYMs through Spotlight to symbolicate crash reports, so its Archives stay indexed
-folders="
-$HOME/dev
-$HOME/.bun
-$HOME/.cache
-$HOME/.cargo
-$HOME/.claude
-$HOME/.codex
-$HOME/.local
-$HOME/.npm
-$HOME/Library/Caches
-$HOME/Library/Developer/CoreSimulator
-$HOME/Library/Developer/Xcode/DerivedData
-"
+set -- \
+  "$HOME/dev" \
+  "$HOME/.bun" \
+  "$HOME/.cache" \
+  "$HOME/.cargo" \
+  "$HOME/.claude" \
+  "$HOME/.codex" \
+  "$HOME/.local" \
+  "$HOME/.npm" \
+  "$HOME/Library/Caches" \
+  "$HOME/Library/Developer/CoreSimulator" \
+  "$HOME/Library/Developer/Xcode/DerivedData"
 
-if ! current=$(sudo "$pb" -c 'Print :Exclusions' "$plist" 2>&1); then
-  case $current in
-  *'Does Not Exist'*) sudo "$pb" -c 'Add :Exclusions array' "$plist" && current= ;;
-  *)
-    echo "Couldn't read $plist: $current" >&2
-    echo "Give this terminal Full Disk Access (System Settings > Privacy & Security), reopen it and run $0 again." >&2
-    exit 1
-    ;;
-  esac
+# PlistBuddy would create a missing or unreadable file, so check first that the real one is readable
+if ! err=$(sudo cat "$plist" 2>&1 >/dev/null); then
+  echo "Couldn't read $plist: $err" >&2
+  echo "Give this terminal Full Disk Access (System Settings > Privacy & Security), reopen it and run $0 again." >&2
+  exit 1
+fi
+if ! current=$(sudo "$pb" -c 'Print :Exclusions' "$plist" 2>/dev/null); then
+  sudo "$pb" -c 'Add :Exclusions array' "$plist" || exit 1
+  current=
 fi
 
 added=0
-for folder in $folders; do
+for folder do
   # PlistBuddy prints each entry on its own line, indented
   if ! printf '%s\n' "$current" | sed 's/^ *//' | grep -Fqx "$folder"; then
     sudo "$pb" -c "Add :Exclusions: string $folder" "$plist"
@@ -47,6 +46,9 @@ done
 if [ "$added" -gt 0 ]; then
   # mds reads the list when it starts, and drops the excluded folders' entries from the index;
   # launchd starts it again
-  sudo killall mds 2>/dev/null || echo "Restart the Mac so Spotlight picks up the new list" >&2
+  if ! sudo killall mds; then
+    echo "Couldn't restart Spotlight's indexer; restart the Mac so it picks up the new list" >&2
+    exit 1
+  fi
 fi
 echo "Spotlight exclusions: $added added"
