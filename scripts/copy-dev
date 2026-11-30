@@ -105,8 +105,8 @@ modes=$(mktemp)
 list=$(mktemp)
 trap 'rm -f "$modes" "$list"' EXIT
 
-# Directories the old Mac can't write to, with their modes, listed before the copy: only the ones
-# the copy creates get their modes back at the end, so no directory already here turns read-only
+# Directories the old Mac can't write to, listed before the copy. At the end each gets back the mode
+# it has here now, or the old Mac's mode if the copy creates it, since --chmod=Du+w changes both
 in_dev >"$modes" <<'EOF' || status=1
 for d in */; do
   d=${d%/}
@@ -115,9 +115,10 @@ for d in */; do
     while IFS= read -r -d '' p; do printf '%s\0%s\0' "$(stat -f %Lp "$p")" "$p"; done
 done
 EOF
-created=()
+restore=()
 while IFS= read -r -d '' mode && IFS= read -r -d '' dir; do
-  [ -e "$dest/$dir" ] || created+=("$mode" "$dir")
+  [ -d "$dest/$dir" ] && mode=$(stat -f %Lp "$dest/$dir")
+  restore+=("$mode" "$dir")
 done <"$modes"
 
 mkdir -p "$dest"
@@ -156,9 +157,9 @@ if [ -s "$list" ]; then
   copy --from0 --files-from="$list" "$host:dev/" "$dest/"
 fi
 
-# Put back the old Mac's modes on the read-only directories the copy created
-for ((i = 0; i < ${#created[@]}; i += 2)); do
-  [ -d "$dest/${created[i + 1]}" ] && chmod "${created[i]}" "$dest/${created[i + 1]}"
+# Put back the modes of the directories the old Mac can't write to
+for ((i = 0; i < ${#restore[@]}; i += 2)); do
+  [ -d "$dest/${restore[i + 1]}" ] && chmod "${restore[i]}" "$dest/${restore[i + 1]}"
 done
 
 printf '\n==> App settings from %s\n' "$host"
