@@ -11,5 +11,7 @@ com.timpler.screenstudio|Screen Studio
 com.tinyapp.TablePlus|TablePlus
 org.herf.Flux|Flux
 com.maxpetretta.orchard.mac|Orchard
-# Ardia's Chromium profile; site sign-ins don't carry over, since their key stays in the old Mac's keychain
+# Ardia's Chromium profile. Site sign-ins don't carry over (their key stays in the old Mac's keychain),
+# and neither do extensions, pinned tabs or the startup page: Chromium signs those settings with a
+# per-Mac key and resets them on another Mac. Reinstall the extensions from the Chrome Web Store.
 com.ardia.browser|

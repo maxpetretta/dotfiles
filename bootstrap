@@ -132,7 +132,7 @@ main() {
       read -r -p "Click \"Use Ardia\" in the dialog, then press Return: " _
       defaultbrowser | grep -x '\* browser' >/dev/null || failed+=("default browser (Ardia wasn't confirmed)")
     else
-      failed+=("default browser (Ardia isn't installed)")
+      failed+=("default browser (defaultbrowser couldn't ask macOS to switch to Ardia)")
     fi
   fi
 
