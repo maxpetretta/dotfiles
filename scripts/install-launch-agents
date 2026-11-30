@@ -3,8 +3,9 @@
 # ~/Library/LaunchAgents rather than links, so each one is copied there and loaded, but only when it's
 # missing. An installed copy that differs from the repo is left alone and reported; to apply a change,
 # run: launchctl bootout gui/$(id -u)/<label>, copy the file over, then launchctl bootstrap gui/$(id -u) <file>.
-# Agents in $disabled are kept off on every run, installed or not: they're disabled, unloaded if
-# running, and copied without being loaded. To turn one back on, remove it from $disabled first.
+# Agents in $disabled, and in this Mac's .config/hosts file, are kept off on every run, installed or
+# not: they're disabled, unloaded if running, and copied without being loaded. To turn one back on,
+# remove it from those lists first.
 set -eu
 src_dir=$(cd "$(dirname "$0")/../.config/launchd" && pwd)
 dest_dir="$HOME/Library/LaunchAgents"
@@ -12,6 +13,9 @@ domain="gui/$(id -u)"
 status=0
 # rex-home stays off: the Claude app serves ~/dev over Remote Control, and two hosts can't share a folder.
 disabled="com.max.rex-home"
+repo=$(cd "$(dirname "$0")/.." && pwd)
+. "$repo/scripts/host-settings"
+disabled="$disabled $host_disabled_agents"
 mkdir -p "$dest_dir"
 for src in "$src_dir"/*.plist; do
   name=$(basename "$src")

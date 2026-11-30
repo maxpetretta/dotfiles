@@ -64,10 +64,10 @@
         git config filter.codex-state.clean scripts/strip-codex-state && git config filter.codex-state.smudge cat && git config filter.pi-state.clean scripts/strip-pi-state && git config filter.pi-state.smudge cat && git config filter.agy-state.clean scripts/strip-agy-state && git config filter.agy-state.smudge cat,
         Keep Codex and Antigravity trust entries and app-written state out of commits,
       ]
-    - [
-        brew bundle check --no-upgrade --file=.config/homebrew/Brewfile >/dev/null || brew bundle install --no-upgrade --file=.config/homebrew/Brewfile,
-        Installing Homebrew packages,
-      ]
+    # This Mac's skips, if .config/hosts has a file for it, export HOMEBREW_BUNDLE_*_SKIP
+    - command: /bin/sh -c 'repo=$PWD; . scripts/host-settings; brew bundle check --no-upgrade --file=.config/homebrew/Brewfile >/dev/null || brew bundle install --no-upgrade --file=.config/homebrew/Brewfile'
+      description: Installing Homebrew packages
+      stderr: true
     - command: /bin/sh -c 'if command -v mise >/dev/null; then mise install; fi'
       description: Installing mise tools
       stderr: true

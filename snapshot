@@ -35,7 +35,14 @@ raycast_extensions() { # Raycast Store extensions; Raycast keeps its settings in
   done | sort -u
 }
 
-save .config/homebrew/Brewfile brewfile
+# A Mac with a .config/hosts file skips some Brewfile entries, so its dump would drop them for every Mac
+repo=$PWD
+. scripts/host-settings
+if [ -n "$host_file" ]; then
+  echo "skipped .config/homebrew/Brewfile: this Mac skips some of its entries (${host_file#"$repo"/}); edit it by hand or snapshot from a Mac without a hosts file"
+else
+  save .config/homebrew/Brewfile brewfile
+fi
 save .config/mise/default-npm-packages npm_globals
 save .config/raycast/extensions.txt raycast_extensions
 save .config/cursor/.extensions cursor --list-extensions

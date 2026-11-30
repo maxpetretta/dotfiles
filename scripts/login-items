@@ -3,6 +3,8 @@
 # ./bootstrap. Apps that aren't installed are skipped; Orchard and Rex don't come from Homebrew.
 set -uo pipefail
 apps=(AeroSpace BetterDisplay "CleanShot X" Claude Orchard Raycast Rex Sill Thaw)
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+. "$repo/scripts/host-settings" # $host_skip_login_items: apps this Mac leaves out
 
 # One path per line, so a login item with the same name at another path doesn't count
 status=0
@@ -15,6 +17,10 @@ current=$(osascript -e 'tell application "System Events" to set AppleScript'"'"'
 }
 
 for app in "${apps[@]}"; do
+  if [[ " $host_skip_login_items " == *" $app "* ]]; then
+    echo "$app is left out on this Mac (${host_file#"$repo"/}), skipped"
+    continue
+  fi
   path=
   for dir in /Applications "$HOME/Applications"; do
     [ -d "$dir/$app.app" ] && path="$dir/$app.app" && break

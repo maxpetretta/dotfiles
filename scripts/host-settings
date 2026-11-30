@@ -1,0 +1,12 @@
+# shellcheck shell=sh disable=SC2034,SC2154 # sets variables for, and reads $repo from, the script that sources it
+# Sourced, not run: load this Mac's overrides from .config/hosts/<LocalHostName>.sh, if it has any.
+# Set $repo to this repo's root first.
+host_disabled_agents=
+host_skip_login_items=
+host_file="$repo/.config/hosts/$(scutil --get LocalHostName 2>/dev/null).sh"
+if [ -f "$host_file" ]; then
+  # shellcheck source=/dev/null
+  . "$host_file"
+else
+  host_file=
+fi
