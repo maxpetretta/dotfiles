@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2088 # ~ in messages is literal
+# Copy ~/dev and app settings from an old Mac over SSH, run by ./bootstrap.
+# Usage: scripts/copy-dev [--again] [host]
+# Without a host it asks for one (a Tailscale address or name.local); an empty answer skips the copy.
+# The old Mac needs Remote Login on and this Mac's public key in its ~/.ssh/authorized_keys.
+#
+# It leaves out build output and dependencies (each repo reinstalls its own) and the top-level
+# scratch folders in $skip, but then copies every file git tracks inside those build folders, so each
+# repo and worktree arrives with all its files. It never deletes anything in ~/dev or replaces a file
+# that already exists there, and leaves out this repo, which bootstrap has already cloned. Then
+# scripts/copy-app-settings copies the settings of the apps in .config/old-mac/apps, replacing this
+# Mac's. Once both have finished, later runs skip them; --again runs both again.
+set -euo pipefail
+
+rsync=/opt/homebrew/bin/rsync # macOS's own rsync is openrsync, which can't copy extended attributes
+dest="$HOME/dev"
+marker="$HOME/.local/state/dotfiles/dev-copied"
+# Build output and dependencies, left out wherever they are
+build=(node_modules .build DerivedData target dist build)
+# Top-level scratch in ~/dev: review runs, agent output, Orchard's worktree pool, and memo-ar*
+# autoresearch worktrees except the ones in $keep, which hold uncommitted work
+skip=('orchard-*-out' '*-review*' 'memo-ar*' 'xreview-*' 'security-pass-*' 'review-compare-*'
+  orchard-pool .orchard-scratch orchard-browser-scratch .scratch .DS_Store .nvimlog dotfiles)
+keep=(memo-ar memo-ar7 memo-ar10)
+
+again=false
+host=
+for arg in "$@"; do
+  case $arg in
+    --again) again=true ;;
+    -*) echo "usage: $0 [--again] [host]" >&2; exit 64 ;;
+    *) host=$arg ;;
+  esac
+done
+
+if [ -f "$marker" ] && ! $again; then
+  echo "~/dev was already copied from $(cat "$marker"); pass --again to copy again"
+  exit 0
+fi
+[ -x "$rsync" ] || { echo "Homebrew's rsync isn't installed; run ./install first" >&2; exit 1; }
+
+ssh_ok() { ssh -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new "$1" true 2>/dev/null; }
+# The old Mac's login shell may be fish, so remote commands go to bash on stdin
+remote() { ssh "$host" /bin/bash -s; }
+
+while :; do
+  if [ -z "$host" ]; then
+    read -r -p "Old Mac to copy ~/dev from (Tailscale address or name.local; Return to skip): " host
+    [ -n "$host" ] || { echo "No old Mac, ~/dev copy skipped"; exit 0; }
+  fi
+  ssh_ok "$host" && break
+  pub=$(compgen -G "$HOME/.ssh/id_*.pub" | head -n 1 || true)
+  cat >&2 <<EOF
+Can't sign in to $host over SSH. On the old Mac, turn on System Settings > General > Sharing >
+Remote Login, then add this Mac's public key${pub:+ ($pub)} to ~/.ssh/authorized_keys there.
+EOF
+  read -r -p "Press Return to try again, or type skip: " answer
+  [ "$answer" = skip ] && { echo "~/dev copy skipped"; exit 0; }
+  host=
+done
+
+# Directories stay writable during the copy, or rsync can't add files to read-only ones; the old
+# Mac's read-only modes are put back at the end. No --partial: with --ignore-existing, a retry would
+# keep a file cut off mid-copy. --stats rather than --info=stats, which macOS's own rsync rejects.
+flags=(-aH --ignore-existing --chmod=Du+w --info=progress2 --stats)
+# Extended attributes only when both ends run Homebrew's rsync
+if remote <<<'test -x /opt/homebrew/bin/rsync'; then
+  flags+=(-X --rsync-path=/opt/homebrew/bin/rsync)
+fi
+
+filters=()
+for d in "${keep[@]}"; do filters+=(--include="/$d/"); done
+for d in "${skip[@]}"; do filters+=(--exclude="/$d"); done
+filters+=(--include='.git/***') # git metadata stays whole, even a branch or worktree named build
+for d in "${build[@]}"; do filters+=(--exclude="$d/"); done
+
+status=0
+# copy <rsync args...>: exit 24 (files vanished on the old Mac mid-copy) isn't a failure
+copy() {
+  local rc=0
+  "$rsync" "${flags[@]}" "$@" || rc=$?
+  [ "$rc" -eq 0 ] || [ "$rc" -eq 24 ] || { echo "rsync exited with $rc" >&2; status=1; }
+}
+
+# in_dev <script>: run a bash script in ~/dev on the old Mac, with skipped() for top-level folders
+in_dev() {
+  {
+    declare -p build skip keep
+    cat <<'EOF'
+cd ~/dev || exit 1
+shopt -s dotglob nullglob
+skipped() {
+  local p
+  for p in "${keep[@]}"; do [[ $1 == "$p" ]] && return 1; done
+  for p in "${skip[@]}"; do [[ $1 == $p ]] && return 0; done
+  return 1
+}
+EOF
+    cat
+  } | remote
+}
+
+modes=$(mktemp)
+list=$(mktemp)
+trap 'rm -f "$modes" "$list"' EXIT
+
+# Directories the old Mac can't write to, listed before the copy. At the end each gets back the mode
+# it has here now, or the old Mac's mode if the copy creates it, since --chmod=Du+w changes both
+in_dev >"$modes" <<'EOF' || status=1
+for d in */; do
+  d=${d%/}
+  skipped "$d" && continue
+  find "$d" \( -name node_modules -o -name DerivedData \) -prune -o -type d ! -perm -u=w -print0 |
+    while IFS= read -r -d '' p; do printf '%s\0%s\0' "$(stat -f %Lp "$p")" "$p"; done
+done
+EOF
+restore=()
+while IFS= read -r -d '' mode && IFS= read -r -d '' dir; do
+  [ -d "$dest/$dir" ] && mode=$(stat -f %Lp "$dest/$dir")
+  restore+=("$mode" "$dir")
+done <"$modes"
+
+mkdir -p "$dest"
+echo "Copying $host:~/dev to $dest"
+copy "${filters[@]}" "$host:dev/" "$dest/"
+
+# Files git tracks inside the excluded build folders, listed by git on the old Mac, so no repo or
+# worktree arrives missing any. Skipped top-level folders stay out. The old Mac's bash is 3.2.
+in_dev >"$list" <<'EOF' || status=1
+specs=()
+for b in "${build[@]}"; do specs+=(":(glob)**/$b/**"); done
+repos=$(mktemp) && files=$(mktemp) || exit 1
+trap 'rm -f "$repos" "$files"' EXIT
+err=0
+for d in */; do
+  d=${d%/}
+  skipped "$d" && continue
+  find "$d" \( -name node_modules -o -name DerivedData \) -prune -o -name .git -print0 -prune || err=1
+done >"$repos"
+while IFS= read -r -d '' g; do
+  repo=${g%/.git}
+  if ! git -C "$repo" ls-files -z -- "${specs[@]}" >"$files"; then
+    echo "git can't list the files in ~/dev/$repo" >&2
+    err=1
+    continue
+  fi
+  while IFS= read -r -d '' f; do
+    # A tracked file deleted on the old Mac would fail the copy
+    if [ -e "$repo/$f" ] || [ -L "$repo/$f" ]; then printf '%s\0' "$repo/$f"; fi
+  done <"$files"
+done <"$repos"
+exit "$err"
+EOF
+if [ -s "$list" ]; then
+  echo "Copying $(tr -cd '\0' <"$list" | wc -c | tr -d ' ') files git tracks inside build folders"
+  copy --from0 --files-from="$list" "$host:dev/" "$dest/"
+fi
+
+# Put back the modes of the directories the old Mac can't write to
+for ((i = 0; i < ${#restore[@]}; i += 2)); do
+  [ -d "$dest/${restore[i + 1]}" ] && chmod "${restore[i]}" "$dest/${restore[i + 1]}"
+done
+
+printf '\n==> App settings from %s\n' "$host"
+"$(dirname "$0")/copy-app-settings" "$host" || status=1
+
+if [ "$status" -ne 0 ]; then
+  echo "Parts of the copy failed (see above); run scripts/copy-dev $host again to retry" >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$marker")"
+echo "$host" >"$marker"
+echo "~/dev and app settings copied from $host"
