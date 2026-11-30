@@ -10,7 +10,7 @@ On a fresh Mac, run:
 curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstrap | bash
 ```
 
-`bootstrap` installs the Xcode command line tools and Homebrew, clones this repo to `~/dev/dotfiles` (Rex's home LaunchAgent expects that path), asks you to sign in to the App Store so `mas` can install the App Store apps, runs `./install`, makes fish the login shell, and applies the macOS settings in `scripts/macos-defaults`. It's safe to run again.
+`bootstrap` installs Homebrew (which installs the Xcode command line tools) and the Claude Code CLI, clones this repo to `~/dev/dotfiles` (Rex's home LaunchAgent expects that path), asks you to sign in to the App Store so `mas` can install the App Store apps, runs `./install`, makes fish the login shell, and applies the macOS settings in `scripts/macos-defaults`. It's safe to run again.
 
 ### After bootstrap
 
