@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Install the fish plugins listed in .config/fish/fish_plugins with fisher, run by ./install. fisher
+# rewrites the list with whatever it managed to install, so the tracked list is put back afterwards and
+# a plugin that didn't install fails the step instead of dropping out of the list.
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit
+fish=/opt/homebrew/bin/fish # Homebrew's fish loads Homebrew's fisher
+manifest=.config/fish/fish_plugins
+[ -x "$fish" ] || { echo "Homebrew's fish isn't installed" >&2; exit 1; }
+wanted=$(<"$manifest")
+"$fish" -c 'fisher update' </dev/null # fisher reads stdin when it isn't a terminal
+rc=$?
+printf '%s\n' "$wanted" >"$manifest"
+installed=$("$fish" -c 'fisher list') || exit 1
+missing=$(grep -vxF -f <(printf '%s\n' "$installed") <<<"$wanted" || true)
+if [ -n "$missing" ]; then
+  echo "These fish plugins didn't install: $(tr '\n' ' ' <<<"$missing")" >&2
+  exit 1
+fi
+exit "$rc"

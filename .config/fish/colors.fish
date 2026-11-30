@@ -39,4 +39,4 @@ set -g fish_pager_color_selected_description yellow             # description of
 # set -g fish_pager_color_secondary_description # description of every second unselected completion
 
 # eza colors: all white except files
-set -gx EZA_COLORS "ex=31;1:ur=37:uw=37:ux=37:ue=37:gr=37:gw=37:gx=37:tr=37:tw=37:tx=37:su=36:sf=36:sn=37:sb=37:uu=37:gu=37:gm=33:gt=36:da=37"
+set -xU EZA_COLORS "ex=31;1:ur=37:uw=37:ux=37:ue=37:gr=37:gw=37:gx=37:tr=37:tw=37:tx=37:su=36:sf=36:sn=37:sb=37:uu=37:gu=37:gm=33:gt=36:da=37"
