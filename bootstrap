@@ -55,11 +55,26 @@ main() {
   if command -v op >/dev/null; then
     open -a 1Password || true
     local answer=
-    until op vault list >/dev/null 2>&1; do
+    # Check for accounts first: op vault list with none asks on the terminal to add one by hand,
+    # which can't finish for an account with a passkey or security key
+    op_ready() {
+      op account list --format json </dev/null 2>/dev/null | grep '"url"' >/dev/null &&
+        op vault list </dev/null >/dev/null 2>&1
+    }
+    until op_ready; do
+      if op account list --debug </dev/null 2>&1 | grep 'settings file.*operation not permitted' >/dev/null; then
+        echo "macOS won't let this terminal read 1Password's data. In System Settings > Privacy & Security > Files & Folders, turn on \"Data shared by 1Password\" for this terminal app, or give it Full Disk Access. Once bootstrap finishes, quit the terminal (Cmd-Q), reopen it and run ~/dev/dotfiles/scripts/restore-secrets." >&2
+        answer=blocked
+        break
+      fi
       read -r -p "Sign in to 1Password and turn on Settings > Developer > Integrate with 1Password CLI, then press Return (or type skip): " answer
       [ "$answer" = skip ] && break
     done
-    if [ "$answer" = skip ]; then failed+=("scripts/restore-secrets (skipped)"); else run scripts/restore-secrets; fi
+    case $answer in
+      skip) failed+=("scripts/restore-secrets (skipped)") ;;
+      blocked) failed+=("scripts/restore-secrets (the terminal can't read 1Password's data)") ;;
+      *) run scripts/restore-secrets ;;
+    esac
   else
     echo "op isn't installed; ./install should have installed 1password-cli" >&2
     failed+=("scripts/restore-secrets (no op)")
