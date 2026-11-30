@@ -1,12 +1,8 @@
 #!/bin/sh
-# Keep code, caches and agent state out of Spotlight, run by ./bootstrap. Safe to run again.
-# Adds each folder to Spotlight's Privacy list (System Settings > Spotlight > Search Privacy) by
-# editing the data volume's VolumeConfiguration.plist, which needs sudo and a terminal with Full Disk
-# Access. Apple doesn't document this file, so check the list in System Settings after a macOS update.
+# List the folders Spotlight should skip that it still indexes, and open its settings to add them,
+# run by ./bootstrap. Safe to run again. macOS keeps the list in a file that SIP protects even from
+# root with Full Disk Access, and no command changes it, so you add the folders by hand.
 set -eu
-
-plist=/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist
-pb=/usr/libexec/PlistBuddy
 
 # Xcode finds dSYMs through Spotlight to symbolicate crash reports, so its Archives stay indexed
 set -- \
@@ -22,31 +18,20 @@ set -- \
   "$HOME/Library/Developer/CoreSimulator" \
   "$HOME/Library/Developer/Xcode/DerivedData"
 
-# PlistBuddy would create a missing or unreadable file, so check first that the real one is readable
-if ! err=$(sudo cat "$plist" 2>&1 >/dev/null); then
-  echo "Couldn't read $plist: $err" >&2
-  echo "Give this terminal Full Disk Access (System Settings > Privacy & Security), reopen it and run $0 again." >&2
-  exit 1
-fi
-if ! current=$(sudo "$pb" -c 'Print :Exclusions' "$plist" 2>/dev/null); then
-  sudo "$pb" -c 'Add :Exclusions array' "$plist" || exit 1
-  current=
-fi
-
-added=0
+indexed=
 for folder do
-  # PlistBuddy prints each entry on its own line, indented
-  if ! printf '%s\n' "$current" | sed 's/^ *//' | grep -Fqx "$folder"; then
-    sudo "$pb" -c "Add :Exclusions: string $folder" "$plist"
-    echo "Excluded $folder"
-    added=$((added + 1))
-  fi
+  # A folder that doesn't exist yet is left for a later run; Spotlight finds nothing in one it skips
+  [ -d "$folder" ] || continue
+  [ "$(mdfind -onlyin "$folder" -count 'kMDItemFSName == "*"')" -gt 0 ] || continue
+  indexed="$indexed  $folder
+"
 done
 
-# mds reads the list when it starts, and drops the excluded folders' entries from the index; launchd
-# starts it again. Restart it on every run, so a run after a failed restart still applies the list
-if ! sudo killall mds; then
-  echo "Couldn't restart Spotlight's indexer; restart the Mac so it picks up the new list" >&2
-  exit 1
+if [ -z "$indexed" ]; then
+  echo "Spotlight already skips these folders"
+  exit 0
 fi
-echo "Spotlight exclusions: $added added"
+printf 'In Spotlight settings, click Search Privacy and add these folders (Cmd-Shift-G in the picker takes a path):\n%s' "$indexed"
+open "x-apple.systempreferences:com.apple.Spotlight-Settings.extension"
+printf 'Press Return when done: '
+read -r _
