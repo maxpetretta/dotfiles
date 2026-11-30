@@ -8,6 +8,7 @@ python = "3.13"
 # checked on 2026-11-03: thdxr, anomalyco/opencode, published from GitHub Actions. aube skips the
 # package's postinstall, which links the platform binary, so run it by hand after installing.
 "npm:@opencode/cli" = { version = "2.2.5", allow_low_downloads = true }
+periphery = "latest"
 
 [env]
 # Keep the pinned OpenCode V2 from self-updating.
