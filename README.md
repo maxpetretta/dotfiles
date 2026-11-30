@@ -22,6 +22,7 @@ curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstr
 - runs `./install` again, now that `~/dev/claude-codex-cua-mcp` is there for the `codex-computer-use` MCP server
 - adds the login items and starts those apps (`scripts/login-items`), now that Orchard and Rex are installed and the copied settings are in place
 - checks that Claude Code, Codex, Pi, Amp, OpenCode and the Antigravity CLI each start with their linked config and answer a prompt, listing their MCP servers where they can (`scripts/check-agents`)
+- makes Ardia the default browser with `defaultbrowser`; macOS asks you to confirm it in a dialog
 - opens the Accessibility and Screen Recording settings for you to approve apps
 
 It stops for the steps only you can do, and lists any step that failed at the end. Each script runs again on its own, and so does `bootstrap`.

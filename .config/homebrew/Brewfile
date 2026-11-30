@@ -68,6 +68,8 @@ brew "webp"
 brew "deno"
 # Diff that understands syntax
 brew "difftastic"
+# Command-line tool for getting & setting the default browser
+brew "defaultbrowser"
 # Load/unload environment variables based on $PWD
 brew "direnv"
 # Perl lib for reading and writing EXIF metadata

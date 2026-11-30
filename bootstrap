@@ -3,7 +3,7 @@
 # this repo in ~/dev/dotfiles, ./install, fish as the login shell, the macOS defaults, secrets from
 # 1Password, fonts and Raycast settings from iCloud Drive, CLI sign-ins, Tailscale, Orchard and Rex,
 # ~/dev and app settings from an old Mac (optional), Memo's runtime, a second ./install, login items, a
-# check that each agent CLI starts, and privacy permissions. It stops for the steps only you can do.
+# check that each agent CLI starts, Ardia as the default browser, and privacy permissions. It stops for the steps only you can do.
 # Safe to run again. On a fresh Mac:
 #   curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstrap | bash
 set -euo pipefail
@@ -121,6 +121,17 @@ main() {
 
   step "Agent CLIs"
   run scripts/check-agents
+
+  step "Default browser"
+  # defaultbrowser names Ardia "browser", the end of its bundle id, and marks the current one with *.
+  # macOS asks you to confirm the change in a dialog.
+  if ! command -v defaultbrowser >/dev/null || [ ! -d /Applications/Ardia.app ]; then
+    failed+=("default browser (defaultbrowser or Ardia isn't installed)")
+  elif ! defaultbrowser | grep -x '\* browser' >/dev/null; then
+    defaultbrowser browser
+    read -r -p "Click \"Use Ardia\" in the dialog, then press Return: " _
+    defaultbrowser | grep -x '\* browser' >/dev/null || failed+=("default browser (Ardia wasn't confirmed)")
+  fi
 
   step "Privacy permissions"
   # macOS only lets you grant these yourself; the apps just started from login items have asked for theirs
