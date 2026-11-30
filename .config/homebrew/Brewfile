@@ -29,6 +29,8 @@ brew "btop"
 brew "glib"
 # Cloudflare Tunnel client (formerly Argo Tunnel)
 brew "cloudflared"
+# Console Matrix
+brew "cmatrix"
 # GNU File, Shell, and Text utilities
 brew "coreutils"
 # Cryptographic recipes and primitives for Python
@@ -43,6 +45,8 @@ brew "webp"
 brew "difftastic"
 # Command-line tool for getting & setting the default browser
 brew "defaultbrowser"
+# Perl lib for reading and writing EXIF metadata
+brew "exiftool"
 # Modern, maintained replacement for ls
 brew "eza"
 # Like neofetch, but much faster because written mostly in C
@@ -61,6 +65,8 @@ brew "gh"
 brew "git"
 # Syntax-highlighting pager for git and diff output
 brew "git-delta"
+# Quickly rewrite git repository history
+brew "git-filter-repo"
 # GNU Privacy Guard (OpenPGP)
 brew "gnupg"
 # Agent multiplexer that lives in your terminal
@@ -71,6 +77,10 @@ brew "imagemagick"
 brew "jq"
 # Simple terminal UI for git commands
 brew "lazygit"
+# Graphical front-end for GCC's coverage testing tool (gcov)
+brew "lcov"
+# Package manager for the Lua programming language
+brew "luarocks"
 # Mac App Store command-line interface
 brew "mas"
 # Polyglot runtime manager (asdf rust clone)
@@ -79,18 +89,28 @@ brew "mise"
 brew "neovim"
 # Open-source, cross-platform JavaScript runtime environment
 brew "node"
+# File management automation tool
+brew "organize-tool"
 # PAM module for reattaching to the user's GUI (Aqua) session
 brew "pam-reattach"
 # AI agent toolkit
 brew "pi-coding-agent"
+# Animated pipes terminal screensaver
+brew "pipes-sh"
+# Object-relational database system
+brew "postgresql@16", link: true
 # Reattach process (e.g., tmux) to background
 brew "reattach-to-user-namespace"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Utility that provides fast incremental file transfer
 brew "rsync"
+# Safe, concurrent, practical language
+brew "rust"
 # Static analysis and lint tool, for (ba)sh scripts
 brew "shellcheck"
+# Simple keystroke visualizer
+brew "showkey"
 # Cross-shell prompt for astronauts
 brew "starship"
 # Tool to enforce Swift style and conventions
@@ -178,6 +198,8 @@ cask "google-chrome"
 cask "grok-bot"
 # Tool to optimise images to a smaller size
 cask "imageoptim"
+# Reverse proxy, secure introspectable tunnels to localhost
+cask "ngrok"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
 # AI coding agent desktop client
