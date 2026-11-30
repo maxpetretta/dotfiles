@@ -1,39 +1,18 @@
-tap "anomalyco/tap", "https://github.com/anomalyco/homebrew-tap.git", trusted: { casks: ["hex"] }
-tap "antoniorodr/memo"
-tap "asmvik/formulae", "https://github.com/asmvik/homebrew-formulae.git"
-tap "beeftornado/rmtree"
-tap "bramstein/webfonttools"
 tap "dotenvx/brew"
 tap "felixkratz/formulae", "https://github.com/FelixKratz/homebrew-formulae"
-tap "gastownhall/beads", "https://github.com/gastownhall/homebrew-beads.git"
 tap "getsentry/xcodebuildmcp"
 tap "jnsahaj/lumen"
-tap "koekeishiya/formulae", "https://github.com/asmvik/homebrew-formulae.git"
-tap "majd/repo"
-tap "meta/fb", "https://github.com/meta/homebrew-fb.git"
 tap "nikitabobko/tap"
-tap "opencode-ai/tap"
-tap "osx-cross/arm"
-tap "osx-cross/avr"
-tap "oven-sh/bun"
-tap "px4/px4"
-tap "qmk/qmk"
 tap "saffsanity/sill"
 tap "sst/tap", "https://github.com/anomalyco/homebrew-tap.git"
-tap "steipete/tap", trusted: true
-tap "steveyegge/beads", "https://github.com/gastownhall/homebrew-beads.git"
-tap "tornikegomareli/talkify", "https://github.com/tornikegomareli/Talkify", trusted: true
 tap "vladdoster/formulae"
 tap "xdevplatform/tap"
-tap "yakitrak/yakitrak"
 # Fast, lightweight CLI for App Store Connect
 brew "asc"
 # Code searching, linting, rewriting
 brew "ast-grep"
 # General-purpose data compression with high compression ratio
 brew "xz"
-# Official Amazon AWS command-line interface
-brew "awscli"
 # GNU internationalization (i18n) and localization (l10n) library
 brew "gettext"
 # Bourne-Again SHell, a UNIX command interpreter
@@ -52,8 +31,6 @@ brew "glib"
 brew "cloudflared"
 # Console Matrix
 brew "cmatrix"
-# Dependency manager for Cocoa projects
-brew "cocoapods"
 # GNU File, Shell, and Text utilities
 brew "coreutils"
 # Cryptographic recipes and primitives for Python
@@ -64,14 +41,10 @@ brew "curl"
 brew "libtiff"
 # Image format providing lossless and lossy compression for web images
 brew "webp"
-# Secure runtime for JavaScript and TypeScript
-brew "deno"
 # Diff that understands syntax
 brew "difftastic"
 # Command-line tool for getting & setting the default browser
 brew "defaultbrowser"
-# Load/unload environment variables based on $PWD
-brew "direnv"
 # Perl lib for reading and writing EXIF metadata
 brew "exiftool"
 # Modern, maintained replacement for ls
@@ -86,12 +59,8 @@ brew "ffmpeg"
 brew "fish"
 # Plugin manager for the Fish shell
 brew "fisher"
-# Blazing fast, portable and modular toolkit for Ethereum application development
-brew "foundry"
 # Command-line fuzzy finder written in Go
 brew "fzf"
-# GNU compiler collection
-brew "gcc"
 # GitHub command-line tool
 brew "gh"
 # Distributed revision control system
@@ -104,30 +73,22 @@ brew "git-filter-repo"
 brew "gitleaks"
 # GNU Privacy Guard (OpenPGP)
 brew "gnupg"
-# Open source programming language to build simple/reliable/efficient software
-brew "go"
 # Agent multiplexer that lives in your terminal
 brew "herdr"
 # Tools and libraries to manipulate images in select formats
 brew "imagemagick"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
-# Handy way to save and run project-specific commands
-brew "just"
 # Simple terminal UI for git commands
 brew "lazygit"
 # Graphical front-end for GCC's coverage testing tool (gcov)
 brew "lcov"
-# Next-gen compiler infrastructure
-brew "llvm"
 # Package manager for the Lua programming language
 brew "luarocks"
 # Mac App Store command-line interface
 brew "mas"
 # Polyglot runtime manager (asdf rust clone)
 brew "mise"
-# Remote terminal application
-brew "mosh"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # Open-source, cross-platform JavaScript runtime environment
@@ -142,8 +103,6 @@ brew "pi-coding-agent"
 brew "pipes-sh"
 # Object-relational database system
 brew "postgresql@16", link: true
-# Develop and deploy code with zero configuration
-brew "railway"
 # Reattach process (e.g., tmux) to background
 brew "reattach-to-user-namespace"
 # Search tool like grep and The Silver Searcher
@@ -158,8 +117,6 @@ brew "shellcheck"
 brew "showkey"
 # Cross-shell prompt for astronauts
 brew "starship"
-# Multi-modal AI tool to extract and summarize content
-brew "summarize"
 # Tool to enforce Swift style and conventions
 brew "swiftlint"
 # Easiest, most secure way to use WireGuard and 2FA
@@ -178,14 +135,12 @@ brew "vite-plus"
 brew "watchexec"
 # Internet file retriever
 brew "wget"
-# Port of OpenAI's Whisper model in C/C++
-brew "whisper.cpp"
 # Generate your Xcode project from a spec file and your folder structure
 brew "xcodegen"
 # Tool for managing your YubiKey configuration
 brew "ykman"
-# Process YAML, JSON, XML, CSV and properties documents from the CLI
-brew "yq"
+# Feature-rich command-line audio/video downloader
+brew "yt-dlp"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
 # Lightweight window border system for macOS, used with AeroSpace
@@ -261,8 +216,6 @@ cask "opencode-desktop"
 cask "orbstack"
 # Tool to eliminate similar or duplicate photos
 cask "photosweeper-x"
-# Toolbox companion for QMK Firmware
-cask "qmk-toolbox"
 # Control your tools with a few keystrokes
 cask "raycast"
 # Screen recorder and editor
@@ -306,28 +259,6 @@ mas "Pixelmator Pro", id: 1289583905
 mas "TestFlight", id: 899247664
 mas "Things", id: 904280696
 mas "Xcode", id: 497799835
-vscode "anysphere.remote-containers"
-vscode "anysphere.remote-ssh"
-vscode "asvetliakov.vscode-neovim"
-vscode "biomejs.biome"
-vscode "bradlc.vscode-tailwindcss"
-vscode "chakrounanas.turbo-console-log"
-vscode "christian-kohler.path-intellisense"
-vscode "dbaeumer.vscode-eslint"
-vscode "esbenp.prettier-vscode"
-vscode "github.vscode-github-actions"
-vscode "johnnymorganz.stylua"
-vscode "juanblanco.solidity"
-vscode "monokai.theme-monokai-pro-vscode"
-vscode "renesaarsoo.sql-formatter-vsc"
-vscode "stivo.tailwind-fold"
-vscode "svelte.svelte-vscode"
-vscode "tamasfe.even-better-toml"
-vscode "tyriar.sort-lines"
-vscode "waderyan.gitblame"
-vscode "yoavbls.pretty-ts-errors"
-cargo "ck-search"
-npm "@tobilu/qmd"
 npm "corepack"
 npm "hunkdiff"
 npm "trash-cli"

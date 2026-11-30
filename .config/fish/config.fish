@@ -32,7 +32,6 @@ set -gx HOMEBREW_NO_INSTALL_CLEANUP 1
 # Shell init
 mise activate fish --shims | source
 zoxide init fish --cmd cd | source
-direnv hook fish | source
 
 # Blastoff
 if status is-interactive

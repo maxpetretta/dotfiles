@@ -64,17 +64,17 @@
         git config filter.codex-state.clean scripts/strip-codex-state && git config filter.codex-state.smudge cat && git config filter.pi-state.clean scripts/strip-pi-state && git config filter.pi-state.smudge cat && git config filter.agy-state.clean scripts/strip-agy-state && git config filter.agy-state.smudge cat,
         Keep Codex and Antigravity trust entries and app-written state out of commits,
       ]
-    - [
-        brew bundle check --no-upgrade --file=.config/homebrew/Brewfile >/dev/null || brew bundle install --no-upgrade --file=.config/homebrew/Brewfile,
-        Installing Homebrew packages,
-      ]
-    - command: /bin/sh -c 'if command -v mise >/dev/null; then mise install; fi'
+    # This Mac's skips, if .config/hosts has a file for it, export HOMEBREW_BUNDLE_*_SKIP and MISE_DISABLE_TOOLS
+    - command: /bin/sh -c 'repo=$PWD; . scripts/host-settings; brew bundle check --no-upgrade --file=.config/homebrew/Brewfile >/dev/null || brew bundle install --no-upgrade --file=.config/homebrew/Brewfile'
+      description: Installing Homebrew packages
+      stderr: true
+    - command: /bin/sh -c 'repo=$PWD; . scripts/host-settings; if command -v mise >/dev/null; then mise install; fi'
       description: Installing mise tools
       stderr: true
     - command: scripts/install-fish-plugins
       description: Installing the fish plugins in .config/fish/fish_plugins
       stderr: true
-    - command: /bin/sh -c 'd=$(mise where npm:@opencode/cli 2>/dev/null) || exit 0; cd "$d/node_modules/@opencode/cli" && { mise exec -- opencode --version >/dev/null 2>&1 || mise exec -- node postinstall.mjs; }'
+    - command: /bin/sh -c 'repo=$PWD; . scripts/host-settings; d=$(mise where npm:@opencode/cli 2>/dev/null) || exit 0; cd "$d/node_modules/@opencode/cli" && { mise exec -- opencode --version >/dev/null 2>&1 || mise exec -- node postinstall.mjs; }'
       description: Linking OpenCode's binary, since mise skips its postinstall script
       stderr: true
     - command: /bin/sh -c 'if command -v pi >/dev/null; then pi update --models; fi'
