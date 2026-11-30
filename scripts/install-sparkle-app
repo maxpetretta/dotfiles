@@ -22,7 +22,9 @@ url=$(curl -fsSL "$feed" | sed -n 's/.*<enclosure url="\([^"]*\.dmg\)".*/\1/p' |
 
 tmp=$(mktemp -d)
 mnt="$tmp/mnt"
-trap 'hdiutil detach -quiet "$mnt" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+# Copied beside the app, then renamed into place, so an interrupted copy never looks installed
+staged="$(dirname "$app")/.$name.$$"
+trap 'hdiutil detach -quiet "$mnt" 2>/dev/null || true; rm -rf "$tmp" "$staged"' EXIT
 echo "Downloading $url"
 curl -fsSL -o "$tmp/app.dmg" "$url"
 mkdir "$mnt"
@@ -34,6 +36,7 @@ signer=$(codesign -dv "$mnt/$name" 2>&1 | sed -n 's/^TeamIdentifier=//p')
 [ "$signer" = "$team" ] || { echo "$name is signed by team '$signer', not $team" >&2; exit 1; }
 spctl --assess --type execute "$mnt/$name"
 
-ditto "$mnt/$name" "$app"
+ditto "$mnt/$name" "$staged"
+mv "$staged" "$app"
 plist="$app/Contents/Info.plist"
 echo "installed $app ($(defaults read "$plist" CFBundleShortVersionString), build $(defaults read "$plist" CFBundleVersion))"

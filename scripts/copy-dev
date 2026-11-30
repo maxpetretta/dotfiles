@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2088,SC2054 # ~ in messages is literal; --info takes a comma list
+# shellcheck disable=SC2088 # ~ in messages is literal
 # Copy ~/dev and app settings from an old Mac over SSH, run by ./bootstrap.
 # Usage: scripts/copy-dev [--again] [host]
 # Without a host it asks for one (a Tailscale address or name.local); an empty answer skips the copy.
@@ -61,8 +61,9 @@ EOF
 done
 
 # Directories stay writable during the copy, or rsync can't add files to read-only ones; the old
-# Mac's read-only modes are put back at the end
-flags=(-aH --partial --ignore-existing --chmod=Du+w --info=progress2,stats1)
+# Mac's read-only modes are put back at the end. No --partial: with --ignore-existing, a retry would
+# keep a file cut off mid-copy. --stats rather than --info=stats, which macOS's own rsync rejects.
+flags=(-aH --ignore-existing --chmod=Du+w --info=progress2 --stats)
 # Extended attributes only when both ends run Homebrew's rsync
 if remote <<<'test -x /opt/homebrew/bin/rsync'; then
   flags+=(-X --rsync-path=/opt/homebrew/bin/rsync)
@@ -71,6 +72,7 @@ fi
 filters=()
 for d in "${keep[@]}"; do filters+=(--include="/$d/"); done
 for d in "${skip[@]}"; do filters+=(--exclude="/$d"); done
+filters+=(--include='.git/***') # git metadata stays whole, even a branch or worktree named build
 for d in "${build[@]}"; do filters+=(--exclude="$d/"); done
 
 status=0
@@ -107,7 +109,7 @@ copy "${filters[@]}" "$host:dev/" "$dest/"
 # worktree arrives missing any. Skipped top-level folders stay out.
 list=$(mktemp)
 trap 'rm -f "$list"' EXIT
-in_dev >"$list" <<'EOF'
+in_dev >"$list" <<'EOF' || status=1
 re=$(IFS='|'; echo "${build[*]}" | sed 's/\./\\./g')
 for d in */; do
   d=${d%/}
@@ -115,8 +117,11 @@ for d in */; do
   find "$d" \( -name node_modules -o -name DerivedData \) -prune -o -name .git -print0 -prune
 done | while IFS= read -r -d '' g; do
   repo=${g%/.git}
-  git -C "$repo" ls-files -z 2>/dev/null | grep -zE "(^|/)($re)/" |
-    while IFS= read -r -d '' f; do printf '%s\0' "$repo/$f"; done
+  git -C "$repo" ls-files -z | grep -zE "(^|/)($re)/" |
+    while IFS= read -r -d '' f; do
+      # A tracked file deleted on the old Mac would fail the copy
+      [ -e "$repo/$f" ] || [ -L "$repo/$f" ] && printf '%s\0' "$repo/$f"
+    done
 done
 EOF
 if [ -s "$list" ]; then

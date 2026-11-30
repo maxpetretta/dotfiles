@@ -18,7 +18,7 @@ list="$(cd "$(dirname "$0")/.." && pwd)/.config/old-mac/apps"
 rsync=/opt/homebrew/bin/rsync
 max_kb=$((1024 * 1024))
 leave_out=(Cache/ Caches/ GPUCache/ DawnWebGPUCache/ DawnGraphiteCache/ ShaderCache/ GrShaderCache/
-  Code\ Cache/ CacheStorage/ Temp/ Logs/ '*.lock' lockfile /tsnet/)
+  Code\ Cache/ CacheStorage/ ScriptCache/ component_crx_cache/ Temp/ Logs/ '*.lock' lockfile /tsnet/)
 status=0
 
 flags=(-a)
@@ -42,7 +42,11 @@ for d in "$id" "$name"; do
 done
 true
 EOF
-  )
+  ) || {
+    echo "$id: couldn't read what $host has, skipped" >&2
+    status=1
+    continue
+  }
   if [ -z "$have" ]; then
     echo "$id: nothing on $host"
     continue
@@ -66,6 +70,13 @@ EOF
   fi
   while IFS=$'\t' read -r kind kb dir; do
     [ "$kind" = dir ] || continue
+    # Only the folders asked for, with a size: an empty field would leave dir empty and copy all of
+    # Application Support
+    if ! [[ $kb =~ ^[0-9]+$ ]] || [ -z "$dir" ] || { [ "$dir" != "$id" ] && [ "$dir" != "$name" ]; }; then
+      echo "Couldn't size Application Support/${dir:-$id} on $host; left out" >&2
+      status=1
+      continue
+    fi
     if [ "$kb" -gt "$max_kb" ]; then
       echo "Application Support/$dir is $((kb / 1024)) MB on $host, over 1 GB: left out, copy it by hand if you want it" >&2
       continue

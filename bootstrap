@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Set up a new Mac from scratch: Homebrew (which installs the Xcode command line tools), Claude Code,
 # this repo in ~/dev/dotfiles, ./install, fish as the login shell, the macOS defaults, secrets from
-# 1Password, fonts and Raycast settings from iCloud Drive, login items, CLI sign-ins, Tailscale, Orchard
-# and Rex, ~/dev and app settings from an old Mac (optional), Memo's runtime, a second ./install, a
+# 1Password, fonts and Raycast settings from iCloud Drive, CLI sign-ins, Tailscale, Orchard and Rex,
+# ~/dev and app settings from an old Mac (optional), Memo's runtime, a second ./install, login items, a
 # check that each agent CLI starts, and privacy permissions. It stops for the steps only you can do.
 # Safe to run again. On a fresh Mac:
 #   curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstrap | bash
@@ -85,9 +85,6 @@ main() {
   step "Fonts and Raycast settings from iCloud Drive"
   run scripts/restore-icloud
 
-  step "Login items"
-  run scripts/login-items
-
   step "Sign in to the CLIs"
   run scripts/sign-in
 
@@ -106,6 +103,7 @@ main() {
   run scripts/install-sparkle-app /Applications/Rex.app \
     https://blob.superlogical.com/public/rex-app/preview-arm64/appcast.xml AG92C3PT77
 
+  # shellcheck disable=SC2088 # a step title, not a path
   step "~/dev and app settings from the old Mac (optional)"
   run scripts/copy-dev
 
@@ -115,6 +113,11 @@ main() {
 
   step "./install again (MCP servers that run from ~/dev)"
   run ./install
+
+  # After Orchard and Rex are installed and the old Mac's settings are in place, so each app starts
+  # with them
+  step "Login items"
+  run scripts/login-items
 
   step "Agent CLIs"
   run scripts/check-agents
