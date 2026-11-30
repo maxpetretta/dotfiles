@@ -1,0 +1,23 @@
+#!/bin/sh
+# Build ~/Applications/Agent Host.app (or the app path given as $1) from .config/agent-host. LaunchAgents
+# run their commands through it so macOS privacy permissions go to one app, com.max.agent-host.
+# ./install runs it only when the app is missing: a rebuild is ad hoc signed with a new hash, so macOS
+# asks again for every permission the old build had.
+set -eu
+src="$(cd "$(dirname "$0")/../.config/agent-host" && pwd)"
+app="${1:-$HOME/Applications/Agent Host.app}"
+tmp="$app.build.$$"
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/Contents/MacOS"
+cp "$src/Info.plist" "$tmp/Contents/Info.plist"
+cc -O2 -Wall -Wextra -Werror "$src/agent-host.c" -o "$tmp/Contents/MacOS/agent-host"
+codesign --force --sign - --identifier com.max.agent-host "$tmp"
+if [ -e "$app" ]; then
+  old="$app.old.$$"
+  mv "$app" "$old"
+  mv "$tmp" "$app"
+  rm -rf "$old"
+else
+  mv "$tmp" "$app"
+fi
+echo "built $app"

@@ -11,8 +11,7 @@ dest_dir="$HOME/Library/LaunchAgents"
 domain="gui/$(id -u)"
 status=0
 # rex-home stays off: the Claude app serves ~/dev over Remote Control, and two hosts can't share a folder.
-# cursor-worker stays off until it's wanted again.
-disabled="com.max.rex-home com.max.cursor-worker"
+disabled="com.max.rex-home"
 mkdir -p "$dest_dir"
 for src in "$src_dir"/*.plist; do
   name=$(basename "$src")
