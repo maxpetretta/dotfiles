@@ -1,8 +1,9 @@
 #!/bin/sh
 # Create the "home" Rex session at login, replacing tmux-home.sh.
 # Rex doesn't restore sessions after a reboot, so com.max.rex-home runs this
-# once Rex Beta (a login item) has started its server.
-REX="/Applications/Rex Beta.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+# once Rex (a login item) has started its server. Bootstrap installs Rex.app; older installs are Rex Beta.app.
+REX="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+[ -x "$REX" ] || REX="/Applications/Rex Beta.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
 
 # Wait up to 2 minutes for the app's server; never start a second one
 tries=0
