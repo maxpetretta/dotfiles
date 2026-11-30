@@ -5,13 +5,15 @@ set -uo pipefail
 apps=(AeroSpace BetterDisplay "CleanShot X" Claude Orchard Raycast Rex Sill Thaw)
 
 # One path per line, so a login item with the same name at another path doesn't count
+status=0
+listed=1
 current=$(osascript -e 'tell application "System Events" to set AppleScript'"'"'s text item delimiters to linefeed' \
   -e 'tell application "System Events" to get (path of every login item) as text') || {
-  echo "couldn't read the login items: allow Terminal to control System Events, then run this again" >&2
-  exit 1
+  echo "couldn't read the login items: allow Terminal to control System Events, then run this again; starting the apps anyway" >&2
+  listed=0
+  status=1
 }
 
-status=0
 for app in "${apps[@]}"; do
   path=
   for dir in /Applications "$HOME/Applications"; do
@@ -21,7 +23,7 @@ for app in "${apps[@]}"; do
     echo "$app isn't installed, skipped"
     continue
   fi
-  if ! grep -qxF "$path" <<<"$current"; then
+  if [ "$listed" -eq 1 ] && ! grep -qxF "$path" <<<"$current"; then
     if osascript -e "tell application \"System Events\" to make login item at end with properties {path:\"$path\", hidden:false}" >/dev/null; then
       echo "added $app to login items"
     else

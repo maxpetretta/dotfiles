@@ -42,8 +42,9 @@ if [ -z "$rayconfig" ]; then
 elif [ "$(cat "$marker" 2>/dev/null)" != "$(basename "$rayconfig")" ]; then
   fetch "$rayconfig"
   if open -a Raycast "$rayconfig"; then
-    read -r -p "Import $(basename "$rayconfig") in Raycast, then press Return (or type skip to offer it again next time): " answer
-    if [ "$answer" != skip ]; then
+    # Mark it imported only on a confirmation read from the terminal, not on skip or end of input
+    if read -r -p "Import $(basename "$rayconfig") in Raycast, then press Return (or type skip to offer it again next time): " answer &&
+      [ "$answer" != skip ]; then
       mkdir -p "$(dirname "$marker")" && basename "$rayconfig" >"$marker"
     fi
   else
