@@ -10,19 +10,21 @@ On a fresh Mac, run:
 curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstrap | bash
 ```
 
-`bootstrap` installs Homebrew (which installs the Xcode command line tools) and the Claude Code CLI, clones this repo to `~/dev/dotfiles` (Rex's home LaunchAgent expects that path), asks you to sign in to the App Store so `mas` can install the App Store apps, runs `./install`, makes fish the login shell, and applies the macOS settings in `scripts/macos-defaults`. It's safe to run again.
+`bootstrap` installs Homebrew (which installs the Xcode command line tools) and the Claude Code and Amp CLIs, clones this repo to `~/dev/dotfiles` (Rex's home LaunchAgent expects that path), asks you to sign in to the App Store so `mas` can install the App Store apps, runs `./install`, makes fish the login shell, and applies the macOS settings in `scripts/macos-defaults`. Then it asks you to sign in to 1Password and:
+
+- restores secret files from 1Password (`scripts/restore-secrets`): each is a Document in the Personal vault tagged `dotfiles-secret` and titled with its path under `~`, so this repo never names them. `scripts/save-secrets <file>` adds one; `scripts/save-secrets` with no arguments updates every saved file from this Mac
+- installs the licensed fonts in iCloud Drive's `Documents/03 Resources/Fonts`, and opens the newest `Documents/Raycast*.rayconfig` export so Raycast can import it (`scripts/restore-icloud`; needs Desktop & Documents in iCloud)
+- adds the login items and starts those apps (`scripts/login-items`)
+- signs in to `gh`, Claude Code, Codex, Cursor and Amp, skipping any already signed in (`scripts/sign-in`)
+- opens the Accessibility and Screen Recording settings for you to approve apps
+
+It stops for the steps only you can do, and lists any step that failed at the end. Each script runs again on its own, and so does `bootstrap`.
 
 ### After bootstrap
 
-These aren't in the repo, because they're secrets, licensed or app-managed:
-
-- Sign in to 1Password, then `gh auth login`, Claude Code, Codex, Cursor, Amp and the rest.
-- Secrets: `~/.ssh`, `~/.config/fish/secrets.fish`, `~/.npmrc`, `~/.config/gh/hosts.yml`. Copy them from the old Mac or 1Password.
-- Raycast keeps its settings (hotkeys, aliases, quicklinks, snippets, AI settings) in an encrypted database. On the old Mac, run Raycast's Export Settings & Data and import the `.rayconfig` on the new one, or turn on Cloud Sync. `.config/raycast/extensions.txt` lists the Store extensions.
-- Copy `~/dev`. `~/dev/claude-codex-cua-mcp`, which the `codex-computer-use` MCP server runs from, isn't a git repo; run `scripts/install-claude-mcp` again once it's there.
+- Log out and back in for the keyboard, trackpad and login shell settings.
+- Copy `~/dev` from the old Mac. `~/dev/claude-codex-cua-mcp`, which the `codex-computer-use` MCP server runs from, isn't a git repo; run `./install` again once it's there.
 - Run the Memo, Orchard and Rex installers; they set up their own hooks, skills, MCP servers and LaunchAgents.
-- Licensed fonts in `~/Library/Fonts`, such as Berkeley Mono, aren't in the Brewfile.
-- mise skips OpenCode's postinstall, which links its binary; run it by hand (see `.config/mise/config.toml`).
 - Codex automations in `~/.codex/automations` are personal and stay out of this public repo.
 
 ## Installation

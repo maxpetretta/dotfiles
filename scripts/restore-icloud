@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Install the licensed fonts and import the Raycast settings export kept in iCloud Drive, run by
+# ./bootstrap. Needs iCloud Drive with Desktop & Documents on; run it again once iCloud has synced.
+#   Documents/03 Resources/Fonts/*.ttf|otf  licensed fonts Homebrew can't install
+#   Documents/Raycast*.rayconfig            Raycast's Export Settings & Data; the newest one is imported
+set -uo pipefail
+docs="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Documents"
+[ -d "$docs" ] || { echo "iCloud Drive Documents isn't there yet: turn on Desktop & Documents, then run this again" >&2; exit 1; }
+
+status=0
+# Reading a file that's still only in iCloud downloads it; brctl starts that early
+fetch() { brctl download "$1" >/dev/null 2>&1 || true; }
+
+fonts=0
+mkdir -p "$HOME/Library/Fonts"
+for font in "$docs/03 Resources/Fonts"/*.ttf "$docs/03 Resources/Fonts"/*.otf; do
+  [ -f "$font" ] || continue
+  fonts=$((fonts + 1))
+  dest="$HOME/Library/Fonts/$(basename "$font")"
+  [ -e "$dest" ] && continue
+  fetch "$font"
+  # Copy beside the destination first, so a failed copy never leaves a partial font that reruns skip
+  if cp "$font" "$dest.partial" && mv "$dest.partial" "$dest"; then
+    echo "installed font $(basename "$font")"
+  else
+    rm -f "$dest.partial"
+    status=1
+  fi
+done
+if [ "$fonts" -eq 0 ]; then
+  echo "no fonts in iCloud Drive's Documents/03 Resources/Fonts yet: run this again once iCloud has synced" >&2
+  status=1
+fi
+
+# Raycast asks to import when it opens a .rayconfig. The marker records the export imported last,
+# so a newer export is offered again.
+marker="$HOME/.local/state/dotfiles/raycast-imported"
+rayconfig=$(ls -t "$docs"/Raycast*.rayconfig 2>/dev/null | head -1)
+if [ -z "$rayconfig" ]; then
+  echo "no Raycast*.rayconfig in iCloud Drive's Documents yet: run this again once iCloud has synced" >&2
+  status=1
+elif [ "$(cat "$marker" 2>/dev/null)" != "$(basename "$rayconfig")" ]; then
+  fetch "$rayconfig"
+  if open -a Raycast "$rayconfig"; then
+    # Mark it imported only on a confirmation read from the terminal, not on skip or end of input
+    if read -r -p "Import $(basename "$rayconfig") in Raycast, then press Return (or type skip to offer it again next time): " answer &&
+      [ "$answer" != skip ]; then
+      mkdir -p "$(dirname "$marker")" && basename "$rayconfig" >"$marker"
+    fi
+  else
+    status=1
+  fi
+fi
+exit "$status"
