@@ -101,38 +101,13 @@ EOF
   } | remote
 }
 
-mkdir -p "$dest"
-echo "Copying $host:~/dev to $dest"
-copy "${filters[@]}" "$host:dev/" "$dest/"
-
-# Files git tracks inside the excluded build folders, listed by git on the old Mac, so no repo or
-# worktree arrives missing any. Skipped top-level folders stay out.
+modes=$(mktemp)
 list=$(mktemp)
-trap 'rm -f "$list"' EXIT
-in_dev >"$list" <<'EOF' || status=1
-re=$(IFS='|'; echo "${build[*]}" | sed 's/\./\\./g')
-for d in */; do
-  d=${d%/}
-  skipped "$d" && continue
-  find "$d" \( -name node_modules -o -name DerivedData \) -prune -o -name .git -print0 -prune
-done | while IFS= read -r -d '' g; do
-  repo=${g%/.git}
-  git -C "$repo" ls-files -z | grep -zE "(^|/)($re)/" |
-    while IFS= read -r -d '' f; do
-      # A tracked file deleted on the old Mac would fail the copy
-      [ -e "$repo/$f" ] || [ -L "$repo/$f" ] && printf '%s\0' "$repo/$f"
-    done
-done
-EOF
-if [ -s "$list" ]; then
-  echo "Copying $(tr -cd '\0' <"$list" | wc -c | tr -d ' ') files git tracks inside build folders"
-  copy --from0 --files-from="$list" "$host:dev/" "$dest/"
-fi
+trap 'rm -f "$modes" "$list"' EXIT
 
-# Put back the old Mac's modes on directories it can't write to
-while IFS= read -r -d '' mode && IFS= read -r -d '' dir; do
-  [ -d "$dest/$dir" ] && chmod "$mode" "$dest/$dir"
-done < <(in_dev <<'EOF'
+# Directories the old Mac can't write to, with their modes, listed before the copy: only the ones
+# the copy creates get their modes back at the end, so no directory already here turns read-only
+in_dev >"$modes" <<'EOF' || status=1
 for d in */; do
   d=${d%/}
   skipped "$d" && continue
@@ -140,7 +115,51 @@ for d in */; do
     while IFS= read -r -d '' p; do printf '%s\0%s\0' "$(stat -f %Lp "$p")" "$p"; done
 done
 EOF
-)
+created=()
+while IFS= read -r -d '' mode && IFS= read -r -d '' dir; do
+  [ -e "$dest/$dir" ] || created+=("$mode" "$dir")
+done <"$modes"
+
+mkdir -p "$dest"
+echo "Copying $host:~/dev to $dest"
+copy "${filters[@]}" "$host:dev/" "$dest/"
+
+# Files git tracks inside the excluded build folders, listed by git on the old Mac, so no repo or
+# worktree arrives missing any. Skipped top-level folders stay out. The old Mac's bash is 3.2.
+in_dev >"$list" <<'EOF' || status=1
+specs=()
+for b in "${build[@]}"; do specs+=(":(glob)**/$b/**"); done
+repos=$(mktemp) && files=$(mktemp) || exit 1
+trap 'rm -f "$repos" "$files"' EXIT
+err=0
+for d in */; do
+  d=${d%/}
+  skipped "$d" && continue
+  find "$d" \( -name node_modules -o -name DerivedData \) -prune -o -name .git -print0 -prune || err=1
+done >"$repos"
+while IFS= read -r -d '' g; do
+  repo=${g%/.git}
+  if ! git -C "$repo" ls-files -z -- "${specs[@]}" >"$files"; then
+    echo "git can't list the files in ~/dev/$repo" >&2
+    err=1
+    continue
+  fi
+  while IFS= read -r -d '' f; do
+    # A tracked file deleted on the old Mac would fail the copy
+    if [ -e "$repo/$f" ] || [ -L "$repo/$f" ]; then printf '%s\0' "$repo/$f"; fi
+  done <"$files"
+done <"$repos"
+exit "$err"
+EOF
+if [ -s "$list" ]; then
+  echo "Copying $(tr -cd '\0' <"$list" | wc -c | tr -d ' ') files git tracks inside build folders"
+  copy --from0 --files-from="$list" "$host:dev/" "$dest/"
+fi
+
+# Put back the old Mac's modes on the read-only directories the copy created
+for ((i = 0; i < ${#created[@]}; i += 2)); do
+  [ -d "$dest/${created[i + 1]}" ] && chmod "${created[i]}" "$dest/${created[i + 1]}"
+done
 
 printf '\n==> App settings from %s\n' "$host"
 "$(dirname "$0")/copy-app-settings" "$host" || status=1
