@@ -3,7 +3,8 @@
 # this repo in ~/dev/dotfiles, ./install, fish as the login shell, the macOS defaults, secrets from
 # 1Password, fonts and Raycast settings from iCloud Drive, CLI sign-ins, Tailscale, Orchard, Rex and Foqos,
 # ~/dev and app settings from an old Mac (optional), Memo's runtime, a second ./install, login items, a
-# check that each agent CLI starts, Ardia as the default browser, and privacy permissions. It stops for the steps only you can do.
+# check that each agent CLI starts, Ardia as the default browser, privacy permissions, and Spotlight
+# exclusions. It stops for the steps only you can do.
 # Safe to run again. On a fresh Mac:
 #   curl -fsSL https://raw.githubusercontent.com/maxpetretta/dotfiles/master/bootstrap | bash
 set -euo pipefail
@@ -150,6 +151,10 @@ main() {
   else
     failed+=("Privacy_ScreenCapture settings")
   fi
+
+  step "Spotlight exclusions"
+  # Last, so ~/dev, the caches and agent state exist; it fails until this terminal has Full Disk Access
+  run scripts/spotlight-exclusions
 
   if [ ${#failed[@]} -gt 0 ]; then
     echo "These steps reported errors above; fix them and run them again: ${failed[*]}" >&2

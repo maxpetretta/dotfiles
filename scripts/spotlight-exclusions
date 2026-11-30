@@ -1,0 +1,52 @@
+#!/bin/sh
+# Keep code, caches and agent state out of Spotlight, run by ./bootstrap. Safe to run again.
+# Adds each folder to Spotlight's Privacy list (System Settings > Spotlight > Search Privacy) by
+# editing the data volume's VolumeConfiguration.plist, which needs sudo and a terminal with Full Disk
+# Access. Apple doesn't document this file, so check the list in System Settings after a macOS update.
+set -eu
+
+plist=/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist
+pb=/usr/libexec/PlistBuddy
+
+# Xcode finds dSYMs through Spotlight to symbolicate crash reports, so its Archives stay indexed
+folders="
+$HOME/dev
+$HOME/.bun
+$HOME/.cache
+$HOME/.cargo
+$HOME/.claude
+$HOME/.codex
+$HOME/.local
+$HOME/.npm
+$HOME/Library/Caches
+$HOME/Library/Developer/CoreSimulator
+$HOME/Library/Developer/Xcode/DerivedData
+"
+
+if ! current=$(sudo "$pb" -c 'Print :Exclusions' "$plist" 2>&1); then
+  case $current in
+  *'Does Not Exist'*) sudo "$pb" -c 'Add :Exclusions array' "$plist" && current= ;;
+  *)
+    echo "Couldn't read $plist: $current" >&2
+    echo "Give this terminal Full Disk Access (System Settings > Privacy & Security), reopen it and run $0 again." >&2
+    exit 1
+    ;;
+  esac
+fi
+
+added=0
+for folder in $folders; do
+  # PlistBuddy prints each entry on its own line, indented
+  if ! printf '%s\n' "$current" | sed 's/^ *//' | grep -Fqx "$folder"; then
+    sudo "$pb" -c "Add :Exclusions: string $folder" "$plist"
+    echo "Excluded $folder"
+    added=$((added + 1))
+  fi
+done
+
+if [ "$added" -gt 0 ]; then
+  # mds reads the list when it starts, and drops the excluded folders' entries from the index;
+  # launchd starts it again
+  sudo killall mds 2>/dev/null || echo "Restart the Mac so Spotlight picks up the new list" >&2
+fi
+echo "Spotlight exclusions: $added added"
