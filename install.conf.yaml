@@ -75,6 +75,7 @@
       description: Refreshing Pi model catalogs so its default model resolves
       stderr: true
     - [test -x ~/.local/bin/ac-nosleep-helper || scripts/build-ac-nosleep-helper, Building the ac-nosleep helper]
+    - [test -x ~/Applications/Agent\ Host.app/Contents/MacOS/agent-host || scripts/build-agent-host, Building Agent Host]
     - command: scripts/install-claude-mcp
       description: Adding Claude Code MCP servers
       stderr: true
