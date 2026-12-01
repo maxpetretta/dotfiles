@@ -11,8 +11,8 @@ src_dir=$(cd "$(dirname "$0")/../.config/launchd" && pwd)
 dest_dir="$HOME/Library/LaunchAgents"
 domain="gui/$(id -u)"
 status=0
-# rex-home stays off: the Claude app serves ~/dev over Remote Control, and two hosts can't share a folder.
-disabled="com.max.rex-home"
+# Agents every Mac keeps off. None now: rex-home runs on every Mac, and each Mac's Claude app leaves ~/dev to it
+disabled=""
 repo=$(cd "$(dirname "$0")/.." && pwd)
 . "$repo/scripts/host-settings"
 disabled="$disabled $host_disabled_agents"
