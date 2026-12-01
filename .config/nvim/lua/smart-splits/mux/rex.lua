@@ -12,8 +12,15 @@ local split_keys = {
 
 local function rex_bin()
   local bin = vim.fn.exepath("rex")
-  if bin == "" then
-    bin = "/Applications/Rex Beta.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+  if bin ~= "" then
+    return bin
+  end
+  -- Bootstrap installs Rex.app; older installs are Rex Beta.app
+  for _, app in ipairs({ "Rex", "Rex Beta" }) do
+    bin = "/Applications/" .. app .. ".app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+    if vim.fn.executable(bin) == 1 then
+      return bin
+    end
   end
   return bin
 end
