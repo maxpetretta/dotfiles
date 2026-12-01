@@ -53,7 +53,7 @@ The Mac mini runs everything. The MacBook Air (`mba15`) does web development and
 
 - the iOS tools `asc`, `swiftlint`, `xcodegen`, `xcodebuildmcp` (and its tap) and `periphery` (from mise), and the App Store apps Xcode and TestFlight
 - OrbStack, since containers run on the Mini
-- the codex-remote and display-blackout LaunchAgents (ac-nosleep stays on)
+- the ac-nosleep, codex-remote and display-blackout LaunchAgents
 - Orchard as a login item, since the Orchard home runs on the Mini
 
 Some differences live outside this repo and are set by hand on the MacBook: Memo's nightly job is off (the Mini is its projector; the MacBook still runs the SessionEnd hooks, `memo-worker` and `memo-obsidian-sync`), the Claude app doesn't connect new sessions to Remote Control or serve folders over it, and Screen Sharing is off. Remote Login stays on there, because Rex connects over SSH.

@@ -16,8 +16,9 @@ export HOMEBREW_BUNDLE_TAP_SKIP HOMEBREW_BUNDLE_BREW_SKIP HOMEBREW_BUNDLE_MAS_SK
   MISE_DISABLE_TOOLS
 
 # LaunchAgents kept off here as well as the shared list in scripts/install-launch-agents: the Mini
-# serves Codex remote control, and the laptop has no Studio Display to black out
-host_disabled_agents="com.max.codex-remote com.max.display-blackout"
+# serves Codex remote control and the always-on services, and the laptop has no Studio Display to
+# black out or reason to stay awake on power
+host_disabled_agents="com.max.ac-nosleep com.max.codex-remote com.max.display-blackout"
 
 # Login items to leave out: the Orchard home runs on the Mini
 host_skip_login_items="Orchard"
