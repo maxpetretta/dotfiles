@@ -30,7 +30,7 @@ while IFS= read -r line; do
   body=$(printf '%s\n' "$line" | key_body)
   [ -n "$body" ] || continue
   printf '%s\n' "$line" | ssh-keygen -lf - >/dev/null 2>&1 || continue
-  grep -qF -- "$body" "$dest" && continue
+  grep -v '^[[:space:]]*#' "$dest" | grep -qF -- "$body" && continue
   printf '%s github:%s\n' "$line" "$user" >>"$dest"
   echo "added $(printf '%s\n' "$line" | fingerprint)"
 done <<KEYS
@@ -48,9 +48,11 @@ done <"$dest"
 if [ ! -f "$key" ]; then
   ssh-keygen -q -t ed25519 -N "" -C "$(scutil --get LocalHostName)" -f "$key"
 elif [ ! -f "$key.pub" ]; then
-  ssh-keygen -y -f "$key" >"$key.pub"
+  pub=$(ssh-keygen -y -f "$key")
+  printf '%s\n' "$pub" >"$key.pub"
 fi
 body=$(key_body <"$key.pub")
+[ -n "$body" ] || { echo "$key.pub holds no public key" >&2; exit 1; }
 case "$keys" in
   *"$body"*) echo "this Mac's key is on GitHub" ;;
   *)
