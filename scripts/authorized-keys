@@ -1,0 +1,70 @@
+#!/bin/sh
+# Let your Macs SSH into each other, run by ./bootstrap. Safe to run again. It adds every key your GitHub
+# account lists to ~/.ssh/authorized_keys, then puts this Mac's public key on the account, so running it on
+# each Mac after a key changes keeps them in step. It never removes a key: it lists the ones GitHub doesn't
+# know (an old key, or a phone's) for you to keep or delete. Any key on the account can then log in to
+# this Mac, and this Mac's key can push to GitHub.
+set -eu
+user=maxpetretta
+key="$HOME/.ssh/id_ed25519"
+dest="$HOME/.ssh/authorized_keys"
+status=0
+
+# The base64 key, whatever options or comment surround it
+key_body() { awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^AAAA/) { print $i; exit } }'; }
+fingerprint() { ssh-keygen -lf - 2>/dev/null | sed 's/^[0-9]* //; s/ ([^)]*)$//'; }
+
+keys=$(curl -fsSL "https://github.com/$user.keys") || {
+  echo "Couldn't fetch https://github.com/$user.keys; authorized_keys left as is" >&2
+  exit 1
+}
+
+mkdir -p "$HOME/.ssh"
+chmod 700 "$HOME/.ssh"
+touch "$dest"
+chmod 600 "$dest"
+# End the last line, so an appended key doesn't run into it
+[ -z "$(tail -c 1 "$dest")" ] || echo >>"$dest"
+
+while IFS= read -r line; do
+  body=$(printf '%s\n' "$line" | key_body)
+  [ -n "$body" ] || continue
+  printf '%s\n' "$line" | ssh-keygen -lf - >/dev/null 2>&1 || continue
+  grep -v '^[[:space:]]*#' "$dest" | grep -qF -- "$body" && continue
+  printf '%s github:%s\n' "$line" "$user" >>"$dest"
+  echo "added $(printf '%s\n' "$line" | fingerprint)"
+done <<KEYS
+$keys
+KEYS
+
+while IFS= read -r line; do
+  body=$(printf '%s\n' "$line" | key_body)
+  [ -n "$body" ] || continue
+  case "$keys" in *"$body"*) continue ;; esac
+  echo "kept, not on GitHub: $(printf '%s\n' "$line" | fingerprint)"
+done <"$dest"
+
+# This Mac's key, made if it has none, goes on GitHub under this Mac's name
+if [ ! -f "$key" ]; then
+  ssh-keygen -q -t ed25519 -N "" -C "$(scutil --get LocalHostName)" -f "$key"
+elif [ ! -f "$key.pub" ]; then
+  pub=$(ssh-keygen -y -f "$key")
+  printf '%s\n' "$pub" >"$key.pub"
+fi
+body=$(key_body <"$key.pub")
+[ -n "$body" ] || { echo "$key.pub holds no public key" >&2; exit 1; }
+case "$keys" in
+  *"$body"*) echo "this Mac's key is on GitHub" ;;
+  *)
+    title=$(scutil --get LocalHostName)
+    # Adding a key needs a scope gh doesn't ask for at sign-in
+    if gh ssh-key add "$key.pub" --title "$title" 2>/dev/null ||
+      { gh auth refresh -h github.com -s admin:public_key && gh ssh-key add "$key.pub" --title "$title"; }; then
+      echo "added this Mac's key to GitHub as $title; run scripts/authorized-keys on your other Macs"
+    else
+      echo "Couldn't add $key.pub to GitHub" >&2
+      status=1
+    fi
+    ;;
+esac
+exit "$status"

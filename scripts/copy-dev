@@ -3,7 +3,8 @@
 # Copy ~/dev and app settings from an old Mac over SSH, run by ./bootstrap.
 # Usage: scripts/copy-dev [--again] [host]
 # Without a host it asks for one (a Tailscale address or name.local); an empty answer skips the copy.
-# The old Mac needs Remote Login on and this Mac's public key in its ~/.ssh/authorized_keys.
+# The old Mac needs Remote Login on and this Mac's public key in its ~/.ssh/authorized_keys, which
+# scripts/authorized-keys run there adds from GitHub.
 #
 # It leaves out build output and dependencies (each repo reinstalls its own) and the top-level
 # scratch folders in $skip, but then copies every file git tracks inside those build folders, so each
@@ -50,10 +51,11 @@ while :; do
     [ -n "$host" ] || { echo "No old Mac, ~/dev copy skipped"; exit 0; }
   fi
   ssh_ok "$host" && break
-  pub=$(compgen -G "$HOME/.ssh/id_*.pub" | head -n 1 || true)
   cat >&2 <<EOF
 Can't sign in to $host over SSH. On the old Mac, turn on System Settings > General > Sharing >
-Remote Login, then add this Mac's public key${pub:+ ($pub)} to ~/.ssh/authorized_keys there.
+Remote Login, then pull ~/dev/dotfiles and run scripts/authorized-keys there to add this Mac's key
+from GitHub. If that step failed here, run scripts/authorized-keys on this Mac first to put its key on
+GitHub, or add this Mac's ~/.ssh/id_ed25519.pub to ~/.ssh/authorized_keys on the old Mac by hand.
 EOF
   read -r -p "Press Return to try again, or type skip: " answer
   [ "$answer" = skip ] && { echo "~/dev copy skipped"; exit 0; }

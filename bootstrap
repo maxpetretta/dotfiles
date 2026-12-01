@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Set up a new Mac from scratch: Homebrew (which installs the Xcode command line tools), Claude Code,
 # this repo in ~/dev/dotfiles, ./install, fish as the login shell, the macOS defaults, secrets from
-# 1Password, fonts and Raycast settings from iCloud Drive, CLI sign-ins, Tailscale, Orchard, Rex and Foqos,
+# 1Password, fonts and Raycast settings from iCloud Drive, CLI sign-ins, Tailscale, SSH keys, Orchard, Rex and Foqos,
 # ~/dev and app settings from an old Mac (optional), Memo's runtime, a second ./install, login items, a
 # check that each agent CLI starts, Ardia as the default browser, privacy permissions, and Spotlight
 # exclusions. It stops for the steps only you can do.
@@ -96,6 +96,10 @@ main() {
     run sudo brew services start tailscale
     run sudo tailscale up
   fi
+
+  step "SSH keys"
+  # After sign-in, so gh can put this Mac's key on GitHub for the other Macs to pick up
+  run scripts/authorized-keys
 
   step "Orchard, Rex and Foqos"
   # None is on Homebrew or the App Store; each updates itself from its Sparkle feed once installed
