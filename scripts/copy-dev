@@ -54,7 +54,8 @@ while :; do
   cat >&2 <<EOF
 Can't sign in to $host over SSH. On the old Mac, turn on System Settings > General > Sharing >
 Remote Login, then pull ~/dev/dotfiles and run scripts/authorized-keys there to add this Mac's key
-from GitHub.
+from GitHub. If that step failed here, run scripts/authorized-keys on this Mac first to put its key on
+GitHub, or add this Mac's ~/.ssh/id_ed25519.pub to ~/.ssh/authorized_keys on the old Mac by hand.
 EOF
   read -r -p "Press Return to try again, or type skip: " answer
   [ "$answer" = skip ] && { echo "~/dev copy skipped"; exit 0; }

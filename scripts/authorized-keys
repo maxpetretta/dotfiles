@@ -23,6 +23,8 @@ mkdir -p "$HOME/.ssh"
 chmod 700 "$HOME/.ssh"
 touch "$dest"
 chmod 600 "$dest"
+# End the last line, so an appended key doesn't run into it
+[ -z "$(tail -c 1 "$dest")" ] || echo >>"$dest"
 
 while IFS= read -r line; do
   body=$(printf '%s\n' "$line" | key_body)
@@ -43,7 +45,11 @@ while IFS= read -r line; do
 done <"$dest"
 
 # This Mac's key, made if it has none, goes on GitHub under this Mac's name
-[ -f "$key.pub" ] || ssh-keygen -q -t ed25519 -N "" -C "$(scutil --get LocalHostName)" -f "$key"
+if [ ! -f "$key" ]; then
+  ssh-keygen -q -t ed25519 -N "" -C "$(scutil --get LocalHostName)" -f "$key"
+elif [ ! -f "$key.pub" ]; then
+  ssh-keygen -y -f "$key" >"$key.pub"
+fi
 body=$(key_body <"$key.pub")
 case "$keys" in
   *"$body"*) echo "this Mac's key is on GitHub" ;;
