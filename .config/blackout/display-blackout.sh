@@ -14,7 +14,7 @@ cli=/opt/homebrew/bin/betterdisplaycli
 # The backlight level to restore on wake, kept on disk so a killed run's blackout can be undone.
 saved_backlight="${XDG_STATE_HOME:-$HOME/.local/state}/display-blackout/backlight"
 noted=0 beat=0 lid= # when the input and heartbeat lines were last logged, and the lid state then
-waiting= # set while BetterDisplay isn't running, so that's logged once
+app='' waiting='' # BetterDisplay's process ID when last seen; set while it isn't running, so that's logged once
 applied= # last state that was set successfully (0 dark, 1 lit); empty until the first one works
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
@@ -39,7 +39,8 @@ lid_state() { /usr/sbin/ioreg -r -k AppleClamshellState -d 1 | awk '/AppleClamsh
 # The CLI runs the app's own binary, and a call waits 15s for the app before it gives up. The app quits
 # at launch when that binary is already running, so calls made while it isn't up kept the login item
 # from ever starting. The app runs with no arguments; CLI calls always pass a command.
-app_running() { /usr/bin/pgrep -qf '^/Applications/BetterDisplay\.app/Contents/MacOS/BetterDisplay$'; }
+app_pid() { /usr/bin/pgrep -f '^/Applications/BetterDisplay\.app/Contents/MacOS/BetterDisplay$' | head -n 1; }
+app_running() { [ -n "$(app_pid)" ]; }
 get() { app_running && "$cli" get --name="$display" --"$1" 2>/dev/null; }
 set_value() { app_running && "$cli" set --name="$display" --"$1"="$2" >/dev/null 2>&1; }
 is_number() { case $1 in '' | *[!0-9.]* | *.*.*) return 1 ;; esac; }
@@ -86,14 +87,19 @@ log "watching $display, blackout after ${idle_after}s idle"
 while :; do
   idle=$(idle_seconds)
   if [ "${idle:-0}" -ge "$idle_after" ]; then target=0; else target=1; fi
-  if ! app_running; then
+  # A new BetterDisplay process gets one pass to finish launching before the CLI calls it, then has the
+  # target applied again, since it may have started without the dimming.
+  pid=$(app_pid)
+  if [ -z "$pid" ]; then
     [ -n "$waiting" ] || log "waiting for BetterDisplay to start"
-    waiting=1 applied=
+    waiting=1 app='' applied=''
     sleep "$interval"
     continue
-  elif [ -n "$waiting" ]; then
-    log "BetterDisplay is running"
-    waiting=
+  elif [ "$pid" != "$app" ]; then
+    log "BetterDisplay is running (pid $pid)"
+    waiting='' app=$pid applied=''
+    sleep "$interval"
+    continue
   fi
   # A failed set (display undocked, BetterDisplay not running) is retried every pass until it works.
   # The empty start value also undoes a blackout a killed run left behind, since BetterDisplay
