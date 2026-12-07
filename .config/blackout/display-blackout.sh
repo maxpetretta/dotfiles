@@ -14,6 +14,7 @@ cli=/opt/homebrew/bin/betterdisplaycli
 # The backlight level to restore on wake, kept on disk so a killed run's blackout can be undone.
 saved_backlight="${XDG_STATE_HOME:-$HOME/.local/state}/display-blackout/backlight"
 noted=0 beat=0 lid= # when the input and heartbeat lines were last logged, and the lid state then
+waiting= # set while BetterDisplay isn't running, so that's logged once
 applied= # last state that was set successfully (0 dark, 1 lit); empty until the first one works
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
@@ -35,8 +36,12 @@ hid_idle_seconds() {
 
 lid_state() { /usr/sbin/ioreg -r -k AppleClamshellState -d 1 | awk '/AppleClamshellState/ { if ($NF == "Yes" || $NF == "No") print $NF; exit }'; }
 
-get() { "$cli" get --name="$display" --"$1" 2>/dev/null; }
-set_value() { "$cli" set --name="$display" --"$1"="$2" >/dev/null 2>&1; }
+# The CLI runs the app's own binary, and a call waits 15s for the app before it gives up. The app quits
+# at launch when that binary is already running, so calls made while it isn't up kept the login item
+# from ever starting. The app runs with no arguments; CLI calls always pass a command.
+app_running() { /usr/bin/pgrep -qf '^/Applications/BetterDisplay\.app/Contents/MacOS/BetterDisplay$'; }
+get() { app_running && "$cli" get --name="$display" --"$1" 2>/dev/null; }
+set_value() { app_running && "$cli" set --name="$display" --"$1"="$2" >/dev/null 2>&1; }
 is_number() { case $1 in '' | *[!0-9.]* | *.*.*) return 1 ;; esac; }
 # Below 0.01 counts as off: after being set to 0, the backlight sometimes reads back as 0.001.
 is_off() { is_number "$1" && awk -v v="$1" 'BEGIN { exit !(v < 0.01) }'; }
@@ -81,6 +86,15 @@ log "watching $display, blackout after ${idle_after}s idle"
 while :; do
   idle=$(idle_seconds)
   if [ "${idle:-0}" -ge "$idle_after" ]; then target=0; else target=1; fi
+  if ! app_running; then
+    [ -n "$waiting" ] || log "waiting for BetterDisplay to start"
+    waiting=1 applied=
+    sleep "$interval"
+    continue
+  elif [ -n "$waiting" ]; then
+    log "BetterDisplay is running"
+    waiting=
+  fi
   # A failed set (display undocked, BetterDisplay not running) is retried every pass until it works.
   # The empty start value also undoes a blackout a killed run left behind, since BetterDisplay
   # remembers the dimming and the saved backlight level stays on disk until it's restored. A transition
