@@ -167,7 +167,10 @@
       "Read(~/.ssh/**)",
       "Read(~/.config/gh/hosts.yml)",
       "Read(~/.config/op/**)",
-      "Read(~/.config/fish/secrets.fish)"
+      "Read(~/.config/fish/secrets.fish)",
+      "Bash(rm -rf:*)",
+      "Bash(rm -fr:*)",
+      "Bash(rm -r:*)"
     ],
     "ask": [
       "Bash(gh repo delete:*)",
@@ -176,9 +179,6 @@
       "Bash(git reset --hard:*)",
       "Bash(git worktree remove --force:*)",
       "Bash(git worktree remove -f:*)",
-      "Bash(rm -rf:*)",
-      "Bash(rm -fr:*)",
-      "Bash(rm -r:*)",
       "Bash(npm publish:*)",
       "Bash(bun publish:*)",
       "Bash(vercel --prod:*)",
