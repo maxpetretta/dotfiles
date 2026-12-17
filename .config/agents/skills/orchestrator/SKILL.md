@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Hands a large, multi-part job to a separate orchestrator so the session Max talks to stays quiet. The orchestrator writes a contract, runs worker subagents in parallel, checks and reviews their work, and comes back only with things Max has to do and one final report. Use when Max says "orchestrate", "orchestrator", "swarm" or "main session", or asks for a build big enough to need several parallel workers.
+description: Hands a large, multi-part job to a separate orchestrator so the session Max talks to stays quiet. The orchestrator runs the workers, measures the result against the target, and comes back only with things Max has to do and one final report. Use when Max says "orchestrate", "orchestrator", "swarm" or "main session", or asks for a build big enough to need several parallel workers.
 ---
 
 # Orchestrator
@@ -9,33 +9,33 @@ Running a swarm from the session Max talks to is noisy. Workers and scripts keep
 
 ## What you do
 
-Brief the orchestrator once with the goal, the repo, the constraints, what done means and which models to use. Then leave it alone. Don't poll it and don't relay its progress to Max. Keep talking to Max about whatever else comes up, and if Max has another independent task, start a second orchestrator for it.
+Brief the orchestrator once with the goal, the repo, the constraints, which models to use, and a target it can measure: a number to hit, a reference to test against, or checks that must pass. "Make it 10x faster" works and "optimize it" doesn't. If Max's request has no target, propose one and get a yes before you start. Then leave it alone. Don't poll it and don't relay its progress to Max. Keep talking to Max about whatever else comes up, and if Max has another independent task, start a second orchestrator for it.
 
 Keep a list of the things orchestrators have asked Max to do, one line each, like "add `DEPLOY_KEY` to the repo's GitHub secrets". Show it whenever Max comes back, until Max says an item is done, and then tell the orchestrator that asked.
 
-When a final report comes in, check it yourself before you tell Max the work is done. Read the diff and run the tests.
+When a final report comes in, check it yourself before you tell Max the work is done. Read the diff and measure it against the target.
 
 ## What the orchestrator does
 
 Give the orchestrator this section along with the task.
 
-Before any worker runs, write a contract file in the repo. It says which worker owns which files, the interfaces and data shapes they share, and the commands that check the work.
+You get a goal and a target you can measure. How you split the work, how many workers you start and whether anything gets reviewed are up to you. A few things are fixed.
 
-Then write one brief per builder. Builders all work in your checkout, each on files nobody else touches, from the contract at its path there. Tell them to leave their changes uncommitted and not to push, open a PR or run a review workflow: you do that once, at the end. Run them in parallel. Their output stays with you, and none of it goes to the main session.
+Worker output stays with you, and none of it goes to the main session. Workers leave their changes uncommitted and don't push, open a PR or run a review workflow: you do that once, at the end. Workers running at the same time in one checkout stay off each other's files.
 
-When the builders finish, run typecheck, tests and build yourself. Then start one reviewer per file or area to review against the contract, and keep fixing until everything is clean. Run the checks again after the last fix, so the report describes the code you hand over.
+Keep going until you hit the target, and measure on the code you hand over, after the last change. If you can't get there, report how far you got and what stopped you.
 
 Sometimes you need a person: for keys or credentials, an approval, a decision with no sensible default, or a command that was denied. Send the main session one message that says what to do, why, and what it blocks. Send it once and carry on with everything it doesn't block. If it is still open at the end, put it in the final report.
 
-Finish with one report: what was built and where, which checks you ran and how they came out, what's left, and any action items still open.
+Finish with one report: what was built and where, the target and what you measured, what's left, and any action items still open.
 
 ## Models
 
-Max usually names the model for each layer in the first message. Use those. If the message doesn't, every layer runs on the harness's own model: Opus in Claude Code, GPT-6.3 Astra in Codex, Gemini Neon in agy. Reviewers use the implementers' model.
+Max usually names the model for each layer in the first message. Use those. If the message doesn't, every layer runs on the harness's own model: Opus in Claude Code, GPT-6.3 Astra in Codex, Gemini Neon in agy.
 
 Opus (`claude-opus-5-5`) and Fable (`claude-fable-5-2`) run in Claude Code, Astra (`gpt-6.3-astra`) and Sol (`gpt-6.2-sol`) in Codex, and Neon in agy, where the effort is part of the model name (`gemini-4-neon-low`, `-medium`, `-high`, `-xhigh`). If a layer needs a model your harness doesn't run, start it through that harness's CLI, as described under Wiring.
 
-Set effort by role at launch. The main session runs at low. The orchestrator runs at high, or persistent on GPT-6.3 Astra. Builders and reviewers run at high, and builders on a hillclimb may use persistent on Astra. Persistent exists only on Astra; any other model uses high where Astra would use persistent.
+Set effort by role at launch. The main session runs at low. The orchestrator runs at high, or persistent on GPT-6.3 Astra. Workers run at high, and workers on a hillclimb may use persistent on Astra. Persistent exists only on Astra; any other model uses high where Astra would use persistent.
 
 ## Wiring
 
