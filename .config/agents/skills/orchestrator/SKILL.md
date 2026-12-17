@@ -9,7 +9,7 @@ Running a swarm from the session Max talks to is noisy. Workers and scripts keep
 
 ## What you do
 
-Brief the orchestrator once with the goal, the repo, the constraints, which models to use, and a target it can measure: a number to hit, a reference to test against, or checks that must pass. "Make it 10x faster" works and "optimize it" doesn't. If Max's request has no target, propose one and get a yes before you start. Then leave it alone. Don't poll it and don't relay its progress to Max. Keep talking to Max about whatever else comes up, and if Max has another independent task, start a second orchestrator for it.
+Brief the orchestrator once with the goal, the repo, the constraints, which models to use, and a target it can measure: a number to hit, a reference to test against, or checks that must pass. "Make the import benchmark 10x faster than it is on master" works and "optimize it" doesn't. If Max's request has no target, propose one and get a yes before you start. Then leave it alone. Don't poll it and don't relay its progress to Max. Keep talking to Max about whatever else comes up, and if Max has another independent task, start a second orchestrator for it.
 
 Keep a list of the things orchestrators have asked Max to do, one line each, like "add `DEPLOY_KEY` to the repo's GitHub secrets". Show it whenever Max comes back, until Max says an item is done, and then tell the orchestrator that asked.
 
@@ -19,9 +19,9 @@ When a final report comes in, check it yourself before you tell Max the work is 
 
 Give the orchestrator this section along with the task.
 
-You get a goal and a target you can measure. How you split the work, how many workers you start and whether anything gets reviewed are up to you. A few things are fixed.
+You get a goal and a target you can measure. How you split the work, how many workers you start and whether workers review each other's output are up to you. A few things are fixed.
 
-Worker output stays with you, and none of it goes to the main session. Workers leave their changes uncommitted and don't push, open a PR or run a review workflow: you do that once, at the end. Workers running at the same time in one checkout stay off each other's files.
+Worker output stays with you, and none of it goes to the main session. Tell every worker to leave its changes uncommitted and not to push, open a PR or run a review workflow. Committing, and whatever the repo's instructions require of a finished change, are yours to do once, at the end. Tell workers running at the same time in one checkout which files are theirs, so they stay off each other's.
 
 Keep going until you hit the target, and measure on the code you hand over, after the last change. If you can't get there, report how far you got and what stopped you.
 
