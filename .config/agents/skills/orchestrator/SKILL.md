@@ -21,9 +21,9 @@ Give the orchestrator this section along with the task.
 
 Before any worker runs, write a contract file in the repo. It says which worker owns which files, the interfaces and data shapes they share, and the commands that check the work.
 
-Then write one brief per builder. Each builder owns files nobody else touches and works from the contract. Run them in parallel. Their output stays with you, and none of it goes to the main session.
+Then write one brief per builder. Builders all work in your checkout, each on files nobody else touches, from the contract at its path there. Tell them to leave their changes uncommitted and not to push, open a PR or run a review workflow: you do that once, at the end. Run them in parallel. Their output stays with you, and none of it goes to the main session.
 
-When the builders finish, run typecheck, tests and build yourself. Then start one reviewer per file or area to review against the contract, and keep fixing until everything is clean.
+When the builders finish, run typecheck, tests and build yourself. Then start one reviewer per file or area to review against the contract, and keep fixing until everything is clean. Run the checks again after the last fix, so the report describes the code you hand over.
 
 Sometimes you need a person: for keys or credentials, an approval, a decision with no sensible default, or a command that was denied. Send the main session one message that says what to do, why, and what it blocks. Send it once and carry on with everything it doesn't block. If it is still open at the end, put it in the final report.
 
@@ -35,18 +35,18 @@ Max usually names the model for each layer in the first message. Use those. If t
 
 Opus (`claude-opus-5-5`) and Fable (`claude-fable-5-2`) run in Claude Code, Astra (`gpt-6.3-astra`) and Sol (`gpt-6.2-sol`) in Codex, and Neon in agy, where the effort is part of the model name (`gemini-4-neon-low`, `-medium`, `-high`, `-xhigh`). If a layer needs a model your harness doesn't run, start it through that harness's CLI, as described under Wiring.
 
-The main session runs at low reasoning effort. The orchestrator runs at high. Implementers run at high for standard features, and at high or persistent for hillclimbs. Persistent exists only on GPT-6.3 Astra, where the orchestrator uses it too. Every other model stays on high.
+Set effort by role at launch. The main session runs at low. The orchestrator runs at high, or persistent on GPT-6.3 Astra. Builders and reviewers run at high, and builders on a hillclimb may use persistent on Astra. Persistent exists only on Astra; any other model uses high where Astra would use persistent.
 
 ## Wiring
 
 The orchestrator has to be able to start its own workers and send messages up to the main session.
 
-When the orchestrator runs in your own harness, start it as a child that can start its own workers. If that harness's subagents can't nest, make the orchestrator its own session. Claude Code's subagents can't nest, so in the desktop app start the orchestrator with `start_session` (initiation `user_asked`, context `fresh`, and `use_worktree: true` if it will write code). It sends action items with `SendMessage`, and its end-of-turn note is the final report. Where Claude Code has no `start_session`, run the orchestrator as a `Workflow` if Max invoked this skill by name, and otherwise through `claude -p` as below.
+When the orchestrator runs in your own harness, start it as a child that can start its own workers. If that harness's subagents can't nest, make the orchestrator its own session. Claude Code's subagents can't nest, so in the desktop app start the orchestrator with `start_session` (initiation `user_asked`, context `fresh`, and `use_worktree: true` if it will write code). It sends action items with `SendMessage`, and its end-of-turn note is the final report. Where Claude Code has no `start_session`, run the orchestrator as a `Workflow` if Max invoked this skill by name, with action items in its result. Otherwise orchestrate from the main session with background subagents, and tell Max nothing until they finish, except action items.
 
-When the orchestrator runs on another harness, start that harness's CLI in the background from the repo, with the orchestrator brief as the prompt:
+When the orchestrator runs on another harness, start that harness's CLI from the repo with the orchestrator brief as the prompt, allowed to edit files:
 
-- Claude Code: `claude -p --model claude-opus-5-5 --effort high`
-- Codex: `codex exec -m gpt-6.3-astra -c model_reasoning_effort=persistent` (or `high` on any other model)
-- agy: `agy -p --model gemini-4-neon-high`
+- Claude Code: `claude -p --model claude-opus-5-5 --effort high --permission-mode auto`
+- Codex: `codex exec -m gpt-6.3-astra -c model_reasoning_effort=persistent -s workspace-write` (or `high` on any other model)
+- agy: `agy -p --model gemini-4-neon-high --mode auto`
 
-Its output is the final report. A headless run can't message you while it works, so have it append action items to `.orchestrator/needs-you.md` in the repo as they come up, and read that file whenever Max comes back. The orchestrator starts its workers through its own harness, or through these CLIs when they run on another model.
+Run it as a background command your harness tells you about when it exits, and save its last message to a file: that is the final report. Note the run's session ID. A headless run can't message you while it works, so have it append action items to `.orchestrator/needs-you.md` in the repo as they come up, and read that file whenever Max comes back. When Max finishes an item the run needed, resume that run with its session ID (`claude -p --resume`, `codex exec resume`, `agy -p --conversation`) and tell it, so it can finish the blocked work. The orchestrator starts its workers through its own harness, or through these CLIs when they run on another model.
