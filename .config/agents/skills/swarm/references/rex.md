@@ -17,7 +17,7 @@ rex send -b <block> 'from orchestrator: <message>' && sleep 1 && rex send-key -b
 
 ## Workers in tabs
 
-Only an orchestrator with its own dedicated Rex pane can receive hook input. For a visible swarm, put it there first. Have each tab worker end its turn when finished or stuck with the result or question as its final message.
+Only an orchestrator with its own dedicated Rex pane can receive hook input. For a visible swarm, put it there first. Have each tab worker end its turn when finished or stuck with the result or question as its final message. Tell tab workers to clear `SWARM_PARENT` for nested CLIs (`env -u SWARM_PARENT …`) so descendants cannot report as the worker.
 
 ```sh
 rex window new <piece> -c <repo> --focus=false --json \
@@ -29,4 +29,4 @@ rex window new <piece> -c <repo> --focus=false --json \
 - Codex uses `-c notify="[\"$HOME/.agents/skills/swarm/swarm-notify\"]"`. This replaces the session's notifier. To preserve it, append its command and arguments as additional array elements.
 - agy uses the installed Stop hook in `~/.gemini/config/hooks.json`. No extra flag.
 
-The hook saves `from-<piece>.md` and sends a notice to the orchestrator. Read the result before giving that worker another turn, which overwrites it. Use a background wait or a scheduled check for outstanding tabs if available. If a result is overdue, check the file and `notify.log` before inspecting the pane with `rex capture -b <block> --trim | tail -n 100`. Recover finished work before restarting a worker.
+The hook saves `from-<piece>.md` and sends a notice to the orchestrator. A turn can end with background work still running. Read the result before giving that worker another turn, which overwrites it. Use a background wait or a scheduled check for outstanding tabs if available. If a result is overdue, check the file and `notify.log` before inspecting the pane with `rex capture -b <block> --trim | tail -n 100`. Recover finished work before restarting a worker.

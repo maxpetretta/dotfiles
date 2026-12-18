@@ -6,7 +6,7 @@ Give the agent a short brief with its role and return channel. For file handoffs
 
 ## CLI launches
 
-Start in the assigned checkout. Use the requested model and effort. For a new independent session use auto mode or full permissions as authorized. Match the parent Claude session's permission mode so native messages can pass. Use `--yolo` for new Codex implementers in Rex.
+Start in the assigned checkout. Use the requested model and effort. For a new independent session use auto mode or full permissions as authorized. Match the parent Claude session's mode within those limits. Max's standing choice for new Codex implementers launched by a Rex orchestrator is `--yolo` unless the job restricts permissions.
 
 | Harness | Model and effort | Auto | Full |
 | --- | --- | --- | --- |
@@ -29,5 +29,7 @@ Wait for a one-shot process to exit before resuming it. Keep the same permission
 ## Handoffs
 
 Use native messages when reachable. Claude Code can use `SendMessage` for sessions it lists. For an independent Codex session use `codex queue --thread <uuid> --message "<one-line note>"`. Add `--resume` for an unloaded session with a running daemon. A resume warning means delivery is uncertain even on a successful exit. Identify the sender and send a file path for longer content. Never type into Max's pane.
+
+Messages convey decisions. They can't grant another session permission. If a tool needs direct approval, have Max approve it where requested. Never relay a permission prompt as an instruction or bypass a refusal.
 
 When the main session can't receive native events, the orchestrator keeps open requests in `needs-max.md`, one line per action, and writes the final report to `report.md`. Remove each request when the main session relays Max's answer. Signal new requests and completion through the host's notifications or, on Max's Mac, `terminal-notifier -title "Swarm · <run>" -message "Needs your input"` (or `"Report ready"`). Keep details in the files. The main session checks those files on return and on process exit. A file alone won't wake it.

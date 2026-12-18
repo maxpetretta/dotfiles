@@ -34,8 +34,7 @@ alert() {
 notify() {
   [ -n "$SWARM_PARENT" ] || return 0
 
-  # Skip a turn that isn't really over: the agent is waiting on its own background work.
-  [ "$(field '(.fullyIdle == false) or (((.background_tasks // []) | length) > 0)')" = "true" ] && return 0
+  [ "$(field '.fullyIdle == false')" = "true" ] && return 0
   # Skip an agy subagent: only the conversation the pane belongs to reports.
   [ "$(field '(.rootConversationId // "") != (.conversationId // "")')" = "true" ] && return 0
   # Codex sends other notification types through the same program.
@@ -64,6 +63,10 @@ notify() {
 
   # One sender at a time, so two implementers finishing together don't interleave.
   # The lock belongs to the sending process and goes away with it.
+  # Claude includes long-running servers and watchers in background_tasks.
+  if [ "$(field '(.background_tasks // []) | length > 0')" = "true" ]; then
+    note="background work still running, $note"
+  fi
   text="from $name: turn ended, $note"
   lock="$dir/.notify.lock"
   if command -v lockf >/dev/null 2>&1; then
