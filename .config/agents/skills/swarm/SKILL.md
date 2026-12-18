@@ -70,7 +70,9 @@ Swarms almost always run in Rex. Max asking for a swarm is the go-ahead to start
 
 Keep the block ID each command returns. It is how you message that agent.
 
-Outside Rex, start the orchestrator as its own session if the harness has one (`start_session` in the Claude Code desktop app). Otherwise run the launch command in print mode in the background, with the same model, effort and permission flags (`claude -p … --output-format json`, `codex exec … -s workspace-write --json -o <report file>`, `agy -p … --output-format json`), and keep the session ID from its output. Outside Rex the orchestrator's implementers are its own subagents. A print-mode run can't be messaged and can't message you, whatever the harness, so have it append what it needs from Max to `.swarm/<run name>/needs-you.md` and read that file whenever Max comes back. When Max finishes an item, wait for the run to exit, then resume it once with everything it's waiting on, passing the permission flags again (`claude -p --resume <id> --permission-mode auto`, `codex exec resume <id> -c sandbox_mode='"workspace-write"'`, `agy -p --conversation <id> --mode auto`).
+Outside Rex, start the orchestrator as its own session if the harness has one (`start_session` in the Claude Code desktop app). Otherwise run its launch command in print mode in the background, with the model, effort and permission flags from the Launching table: `claude -p … --output-format json`, `codex exec … --json -o <report file>`, `agy -p … --output-format json`. Keep the session ID from its output. The orchestrator's implementers are then its own subagents, or print-mode runs of another harness when a piece needs a model its own harness doesn't have.
+
+A print-mode run can't be messaged and can't message you, whatever the harness. Have each one append what it needs to its own file, `.swarm/<run name>/needs-you.md`, and read those files when the run exits and whenever Max comes back. To answer, wait for the run to exit, then resume it once with everything it's waiting on, passing the same permission flag as at launch: `claude -p --resume <id> …`, `codex exec <permission flag> resume <id> …`, `agy -p --conversation <id> …`.
 
 ## Launching
 
@@ -93,7 +95,7 @@ Set effort by role. The main session runs at low. The orchestrator runs at high,
 
 Messages go up and down one layer at a time. Implementers talk to the orchestrator, and the orchestrator talks to the main session. Every brief names the agent's parent and how to reach it.
 
-Between two Claude Code sessions, use the harness. Name each session at launch with `-n`, then send to that name with `SendMessage`. `ListAgents` shows the name of a session that was started without one, such as the main session. To hear when a session finishes its turn, set `notify_when_idle` on a message to it. If `ListAgents` doesn't show the other session, go through Rex.
+Between two Claude Code sessions, use the harness. Name each session at launch with `-n`, then send to that name with `SendMessage`. `ListAgents` shows the name of a session that was started without one, such as the main session. To hear when a session finishes its turn, set `notify_when_idle` on a message to it. If `ListAgents` doesn't show the other session, go through Rex when both of you are in Rex panes, and through the `.swarm` file otherwise.
 
 For any other pair in Rex, including Codex to Codex, agy to agy, and two different harnesses, go through Rex. Neither Codex nor agy can message another running session of its own. Type into the other agent's pane and press Enter:
 
