@@ -36,7 +36,7 @@ Between rounds, commit fixes and rerun affected checks. Save the full suite, med
 
 A small change affects one behavior or look in a few files and introduces no new screen, setting, state, API or contract. When uncertain, under about 150 changed lines in one area is small.
 
-- Round two for a small change is only for a blocker or should you accepted and fixed. For larger changes, skip it if round one approved and behavior hasn't changed.
+- For small changes, run round two only for a blocker or should you fixed or a disputed regression that still needs resolution. For larger changes, skip it if round one approved and behavior hasn't changed.
 - Round three is only for a new or unresolved blocker or should from round two that you accepted and fixed. Never run a fourth.
 
 Resume the same reviewer with the updated checkout, checks, decisions and diff since its last review. Ask whether each relevant finding is resolved and limit new findings to changed code. Fix agreed issues even after the last round and disclose any fixes that weren't reviewed again.
@@ -45,6 +45,6 @@ Escalate disagreements only for a blocker or should that remains disputed after 
 
 ## Ship
 
-Mark ready only when the review is settled and you have no unresolved concern. If review changed code, run full checks on the final head and fix regressions. Where the repo's landing check already does that after readiness, use it instead. Push, refresh the PR evidence once against the final head and run `gh pr ready`.
+Before marking ready, settle every blocker and should. Each must be resolved by the reviewer, fixed after the final round, decided by Max or documented as a follow-up under the triage rules. An approval settles the reviewer’s findings. Never ship with a concern of your own or dismiss a disputed regression unilaterally. If review changed code, run full checks on the final head and fix regressions. Where the repo's landing check already does that after readiness, use it instead. Push, refresh the PR evidence once against the final head and run `gh pr ready`.
 
 Follow repo landing instructions. Otherwise leave the PR unmerged. Never release or upload builds from the PR branch. Clean up review worktrees even if blocked. Report size, model, rounds, findings and decisions, any unreviewed fixes, diff size before and after, PR link and state.

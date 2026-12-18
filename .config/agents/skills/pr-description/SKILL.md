@@ -32,7 +32,7 @@ Write for Max skimming a list of PRs. Keep internal notes out of the public desc
 
 Show what you verified in this session against the final change. Separate observed results from predictions.
 
-- UI: one MP4 recording trimmed to the changed interaction (15 s or less), plus before and after screenshots of each changed state, one per distinct flow. Put before and after side by side in a two-column table. See [media](references/media.md) for capture and upload. When Max supplied the original screenshot or recording, show the after alone. A small fix or tweak (cross-review's Size) shows the after alone, from one capture at sign-off, with a recording only when the change is motion; when nothing visible changed, the test or command evidence below stands alone.
+- UI: one MP4 recording trimmed to the changed interaction (15 s or less), plus before and after screenshots of each changed state, one per distinct flow. Put before and after side by side in a two-column table. See [media](references/media.md) for capture and upload. When Max supplied the original screenshot or recording, show the after alone. A small fix or tweak (cross-review's definition of a small change) shows the after alone, from one capture at sign-off, with a recording only when the change is motion; when nothing visible changed, the test or command evidence below stands alone.
 - Behavior and logic: the exact test or command, failing before and passing after, as trimmed output in a `console` block. Add logs when that's where the effect shows.
 - Architecture, dependencies, packages: a Mermaid diagram of only the affected part (see [diagrams](references/diagrams.md)).
 

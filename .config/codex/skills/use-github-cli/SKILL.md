@@ -23,4 +23,4 @@ Use `gh` for GitHub-hosted state and `git` for local repository state. Prefer lo
 - Exception: when AGENTS.md calls for the cross-review skill, its commit, push, draft PR and `gh pr ready` need no further approval, and neither does a PR description written with the pr-description skill.
 - Verify the resulting state and report the URL or object number. If a write times out, check whether it took effect before retrying.
 
-For merges, releases, branch deletion, repository settings, secrets, or other high-impact operations, resolve the exact target and explain the consequence before execution. Use `gh <area> <command> --help` when syntax differs from these examples.
+For merges, releases, branch deletion, repository settings, secrets, or other high-impact operations, resolve the exact target and explain the consequence before execution. Use `gh <area> <command> --help` to confirm syntax.

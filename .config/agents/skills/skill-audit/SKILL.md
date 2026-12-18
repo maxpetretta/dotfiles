@@ -13,6 +13,8 @@ For a quick review, read the skill and relevant project instructions. Identify c
 
 For an edit, snapshot the originals outside the paths the harness loads. Preserve task-specific conventions, permissions, verification and output formats. Remove redundant advice and move infrequent procedures into linked references. Keep the description under 1,024 characters and name the requests that should trigger it. Change one behavior at a time where practical.
 
+To test discovery, install the skill in an isolated test environment. Try matching requests and similar requests outside its scope in fresh sessions. Check whether the harness loads it without supplying its text. Report discovery separately from behavior.
+
 ## Test behavior
 
 Use fresh sessions for each skill, case and condition. Compare the same tasks without supplied instructions, with the original and with the proposed revision. If there is no candidate, compare the first two. Use the user's normal model and reasoning settings for that role unless asked otherwise. Keep the harness and available capabilities consistent within comparisons.
