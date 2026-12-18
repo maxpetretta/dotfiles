@@ -4,7 +4,7 @@
       {
         "type": "command",
         "command": "\"$HOME/.agents/skills/swarm/swarm-notify\"",
-        "timeout": 20
+        "timeout": 30
       }
     ]
   }

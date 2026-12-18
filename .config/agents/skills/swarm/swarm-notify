@@ -2,7 +2,7 @@
 # swarm-notify: turn-end hook that tells a swarm implementer's parent the turn is over.
 #
 # Claude Code and agy pass the hook JSON on stdin; Codex passes it as the last argument.
-# The hook saves the agent's last message to $SWARM_DIR/$SWARM_NAME.md and types one
+# The hook saves the agent's last message to $SWARM_DIR/from-$SWARM_NAME.md and types one
 # line into the parent's Rex pane. The launch command sets SWARM_PARENT (the parent's
 # Rex block ID), SWARM_NAME and SWARM_DIR. Without SWARM_PARENT it does nothing, so it
 # is safe to leave installed for sessions that are not part of a swarm.
@@ -40,8 +40,8 @@ notify() {
       "$transcript" 2>/dev/null)
   fi
   if [ -n "$msg" ]; then
-    printf '%s\n' "$msg" > "$dir/$name.md"
-    note="its last message is in $dir/$name.md"
+    printf '%s\n' "$msg" > "$dir/from-$name.md"
+    note="its last message is in $dir/from-$name.md"
   else
     note="read its pane for the result"
   fi
@@ -49,15 +49,20 @@ notify() {
   rex=$(command -v rex) || rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
 
   # One sender at a time, so two implementers finishing together don't interleave.
+  # A sender holds the lock for at most two 3 s rex calls, so one still held after
+  # 10 s was left by a hook that died: take it over.
   lock="$dir/.notify.lock"
   tries=0
   until mkdir "$lock" 2>/dev/null; do
     tries=$((tries + 1))
-    [ "$tries" -gt 50 ] && break
+    if [ "$tries" -gt 100 ]; then
+      rmdir "$lock" 2>/dev/null
+      tries=0
+    fi
     sleep 0.1
   done
-  if ! { "$rex" send -b "$SWARM_PARENT" "from $name: turn ended, $note" &&
-         "$rex" send-key -b "$SWARM_PARENT" enter; } >/dev/null 2>>"$dir/notify.log"; then
+  if ! { "$rex" --timeout 3s send -b "$SWARM_PARENT" "from $name: turn ended, $note" &&
+         "$rex" --timeout 3s send-key -b "$SWARM_PARENT" enter; } >/dev/null 2>>"$dir/notify.log"; then
     echo "$(date '+%Y-%m-%d %H:%M') $name: could not reach $SWARM_PARENT" >> "$dir/notify.log"
   fi
   rmdir "$lock" 2>/dev/null
