@@ -9,14 +9,14 @@ Keep Max's conversation free for decisions and other work. One orchestrator per 
 
 ## Main session
 
-Agree on what counts as success. Use Max's criteria and any relevant repo checks. If there's no way to tell when the job is done, propose one and get Max's yes before starting.
+Start when Max's outcome is clear and testable. If the outcome is unclear, propose a check and wait for agreement. If the constraints make the goal impossible, explain the conflict and ask which can change. Otherwise flag doubtful assumptions and proceed within scope.
 
 - “Make imports 10× faster than master on the same corpus, preserving output and error behavior.”
 - “Build the settings screen in `docs/settings.md`. Exercise each listed flow in the simulator and pass `make check`.”
 
 Give the orchestrator the objective, checks, constraints, repo, model choices and how to reply. Give it the absolute path to [the orchestrator brief](references/orchestrator.md). Pass only the context it needs. Let it work without polling or relaying progress.
 
-Keep one list of open actions across swarms. Surface new requests promptly, show outstanding ones when Max returns and send each answer to the right orchestrator. Check any file handoffs on Max's next turn. Before reporting success, inspect the diff and evidence against the original objective. Send gaps back for correction.
+Keep one list of open actions across swarms. Surface new requests promptly, show outstanding ones when Max returns and send each answer to the right orchestrator. Check any file handoffs on Max's next turn. Before reporting success, check the diff and confirm every required check passed on the delivered revision. Send gaps back to the orchestrator.
 
 ## Choosing agents
 
@@ -28,7 +28,7 @@ Prefer the harness's own background agents, messages and completion events. Use 
 
 Honor Max's model choices. Defaults are Opus in Claude Code, Astra in Codex and Neon in agy. Keep the main session light. Use high effort for delegated work, with persistent on Astra for hard problems where the agent can measure and improve its own attempts.
 
-Read [separate sessions](references/sessions.md) only when native delegation falls short. For visible workers, start the orchestrator in its own [Rex pane](references/rex.md) with Max's authorization.
+Read [separate sessions](references/sessions.md) only when native delegation falls short. For visible workers, ask to run the orchestrator and workers in [Rex panes](references/rex.md) for this job unless Max already authorized it.
 
 ## Permissions
 
