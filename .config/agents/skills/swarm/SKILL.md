@@ -66,9 +66,11 @@ Swarms almost always run in Rex. Max asking for a swarm is the go-ahead to start
 - A new swarm gets its own Rex session, named for the job. If your session already holds other work, make a new one (`rex new`), move your tab into it (`rex window move --to`), and close the empty tab it started with.
 - When you already run one swarm, leave your tab where it is. Start the next swarm's orchestrator as the first tab of a new session of its own (`rex new <job> -c <repo> --json -- <launch command>`), with its implementers in that session's tabs.
 - The orchestrator's pane sits to the right of the main session's: `rex split -b "$REX_BLOCK" --split=right -c <repo> --label orchestrator --json -- <launch command>`.
-- Each implementer gets a tab of its own, named for its piece. The orchestrator opens them with the `rex window new` command under Launching.
+- Each implementer gets a tab of its own, named for its piece. The orchestrator opens them with the `rex window new` command under Launching. A swarm that is all Codex may skip the tabs (see below).
 
 Keep the block ID each command returns. It is how you message that agent.
+
+When the orchestrator and every implementer run in Codex, the orchestrator may use Codex's own subagents as implementers in place of tabs. Start each one with `spawn_agent`, giving it a task name, the model and effort for its role, and `fork_turns: "none"` so it starts from its brief alone. Codex delivers each subagent's messages and final answer to you on its own, so these implementers need no hook, no variables and no Rex messaging. `send_message` reaches a running one, `followup_task` gives a finished one more work, and `list_agents` shows their state. Use tabs when Max asks to watch the implementers, or when a piece needs a model from another harness.
 
 Outside Rex, start the orchestrator as its own session if the harness has one (`start_session` in the Claude Code desktop app). Otherwise run its launch command in print mode in the background, with the model, effort and permission flags from the Launching table: `claude -p "<prompt>" --output-format json`, `codex exec --json -o <report file> "<prompt>"`, `agy --output-format json -p "<prompt>"`. Keep the session ID from its output. The orchestrator's implementers are then its own subagents, or print-mode runs of another harness when a piece needs a model its own harness doesn't have.
 
