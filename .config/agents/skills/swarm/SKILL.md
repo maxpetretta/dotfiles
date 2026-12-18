@@ -93,7 +93,7 @@ Set effort by role. The main session runs at low. The orchestrator runs at high,
 - Write the brief to a file and pass a one-line prompt that points to it as the last argument: `claude "<prompt>"`, `codex "<prompt>"`, `agy -i "<prompt>"`.
 - Start a Claude Code session with full permissions when the Claude Code session above it has them, and in auto mode otherwise. Messages between a session with full permissions and one without are held until Max approves them.
 
-In Rex, the orchestrator starts every implementer with three variables and a turn-end hook, so it hears when the implementer stops:
+In Rex, the orchestrator starts every implementer that gets a tab with three variables and a turn-end hook, so it hears when the implementer stops:
 
 ```sh
 rex window new <piece> -c <repo> --focus=false --json \
@@ -108,6 +108,8 @@ rex window new <piece> -c <repo> --focus=false --json \
 ## Messaging
 
 Messages go up and down one layer at a time. Implementers report to the orchestrator, and the orchestrator reports to the main session. Each swarm keeps its files in `<repo>/.swarm/<run name>/`: the briefs, each implementer's last message, `needs-max.md` and `report.md`. Add `.swarm/` to the repo's `.git/info/exclude` so it stays out of commits.
+
+The pane and hook rules below are for agents in panes. Codex's own subagents (see Rex) are outside them: Codex carries their messages to and from the orchestrator.
 
 **Down, to an agent below you.** Between two Claude Code sessions, use the harness: name each session at launch with `-n` and send to that name with `SendMessage`. For any other pair, or when `ListAgents` doesn't show the other Claude Code session, type into the agent's pane and press Enter. Neither Codex nor agy can message another running session.
 
