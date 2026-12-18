@@ -13,7 +13,8 @@
 
 if [ "$1" = "--send" ]; then
   rex=$(command -v rex) || rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
-  "$rex" --timeout 3s send -b "$SWARM_PARENT" "$2" &&
+  # Codex reads an Enter that arrives with the text as part of a paste, so wait first.
+  "$rex" --timeout 3s send -b "$SWARM_PARENT" "$2" && sleep 1 &&
     "$rex" --timeout 3s send-key -b "$SWARM_PARENT" enter
   exit
 fi
@@ -33,6 +34,8 @@ notify() {
   # Codex sends other notification types through the same program.
   type=$(field '.type // empty')
   [ -z "$type" ] || [ "$type" = "agent-turn-complete" ] || return 0
+  # Codex also reports the side turn that names the session. Its reply is {"title": …}.
+  [ "$(field '."last-assistant-message" // "" | try fromjson catch null | type == "object" and keys == ["title"]')" = "true" ] && return 0
 
   name=${SWARM_NAME:-agent}
   dir=${SWARM_DIR:-$PWD/.swarm}

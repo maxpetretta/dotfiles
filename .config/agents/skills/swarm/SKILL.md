@@ -110,10 +110,10 @@ Messages go up and down one layer at a time. Implementers report to the orchestr
 **Down, to an agent below you.** Between two Claude Code sessions, use the harness: name each session at launch with `-n` and send to that name with `SendMessage`. For any other pair, or when `ListAgents` doesn't show the other Claude Code session, type into the agent's pane and press Enter. Neither Codex nor agy can message another running session.
 
 ```sh
-rex send -b <block> 'from orchestrator: <message>' && rex send-key -b <block> enter
+rex send -b <block> 'from orchestrator: <message>' && sleep 1 && rex send-key -b <block> enter
 ```
 
-Say who the message is from, and keep it to one line. Put anything longer in a file and send the path. Don't send to your own pane.
+Keep the pause: Codex takes an Enter that arrives with the text as part of a paste and doesn't submit it. Say who the message is from, and keep it to one line. Put anything longer in a file and send the path. Don't send to your own pane.
 
 **Up, from an implementer.** The implementer sends nothing itself. When its turn ends, the hook saves its last message to `from-<piece>.md` in the swarm's folder and types one line into the orchestrator's pane: `from <piece>: turn ended, its last message is in <path>`. Tell each implementer to end its turn only when it is finished or stuck, with the result or the question as its last message. As the orchestrator, end your own turn once your implementers are running. Each line starts a new turn for you. Read the file then, because the implementer's next turn overwrites it.
 
