@@ -11,6 +11,13 @@
 # Codex `notify` this one replaces still runs:
 #   notify = ["…/swarm-notify", "/path/to/other-notifier", "turn-ended"]
 
+if [ "$1" = "--send" ]; then
+  rex=$(command -v rex) || rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+  "$rex" --timeout 3s send -b "$SWARM_PARENT" "$2" &&
+    "$rex" --timeout 3s send-key -b "$SWARM_PARENT" enter
+  exit
+fi
+
 payload=
 for arg in "$@"; do payload=$arg; done
 if [ -z "$payload" ] && [ ! -t 0 ]; then payload=$(cat); fi
@@ -46,26 +53,18 @@ notify() {
     note="read its pane for the result"
   fi
 
-  rex=$(command -v rex) || rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
-
   # One sender at a time, so two implementers finishing together don't interleave.
-  # A sender holds the lock for at most two 3 s rex calls, so one still held after
-  # 10 s was left by a hook that died: take it over.
+  # The lock belongs to the sending process and goes away with it.
+  text="from $name: turn ended, $note"
   lock="$dir/.notify.lock"
-  tries=0
-  until mkdir "$lock" 2>/dev/null; do
-    tries=$((tries + 1))
-    if [ "$tries" -gt 100 ]; then
-      rmdir "$lock" 2>/dev/null
-      tries=0
-    fi
-    sleep 0.1
-  done
-  if ! { "$rex" --timeout 3s send -b "$SWARM_PARENT" "from $name: turn ended, $note" &&
-         "$rex" --timeout 3s send-key -b "$SWARM_PARENT" enter; } >/dev/null 2>>"$dir/notify.log"; then
+  if command -v lockf >/dev/null 2>&1; then
+    lockf -k -s -t 20 "$lock" "$0" --send "$text"
+  elif command -v flock >/dev/null 2>&1; then
+    flock -w 20 "$lock" "$0" --send "$text"
+  else
+    "$0" --send "$text"
+  fi >/dev/null 2>>"$dir/notify.log" ||
     echo "$(date '+%Y-%m-%d %H:%M') $name: could not reach $SWARM_PARENT" >> "$dir/notify.log"
-  fi
-  rmdir "$lock" 2>/dev/null
 }
 
 # agy's Stop hook must print a decision. Anything but "continue" lets the turn end.

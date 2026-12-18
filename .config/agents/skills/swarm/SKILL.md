@@ -30,7 +30,7 @@ If Max's request has no objective like the good ones, propose one and get a yes 
 
 Brief the orchestrator once with the objective, the repo, the constraints and which models to use. Then leave it alone. Don't poll it and don't relay its progress to Max. Keep talking to Max about whatever else comes up, and if Max has another independent job, start a second swarm for it.
 
-Keep a list of the things orchestrators have asked Max to do, one line each, like "add `DEPLOY_KEY` to the repo's GitHub secrets". Show it whenever Max comes back, until Max says an item is done, and then tell the orchestrator that asked. An orchestrator you can't message through Claude Code leaves these in a file instead, so at the start of every turn with Max read each swarm's `needs-max.md` and look for its `report.md` (see Messaging). When Max says an item is done, delete its line from that file.
+Keep a list of the things orchestrators have asked Max to do, one line each, like "add `DEPLOY_KEY` to the repo's GitHub secrets". Show it whenever Max comes back, until Max says an item is done, and then tell the orchestrator that asked. An orchestrator you can't message through Claude Code leaves these in a file instead, so at the start of every turn with Max read each swarm's `needs-max.md` and look for its `report.md` (see Messaging). The orchestrator removes an item's line once you tell it the item is done.
 
 When a final report comes in, check it yourself before you tell Max the work is done. Read the diff and measure it against the objective.
 
@@ -117,7 +117,7 @@ Say who the message is from, and keep it to one line. Put anything longer in a f
 
 **Up, from an implementer.** The implementer sends nothing itself. When its turn ends, the hook saves its last message to `from-<piece>.md` in the swarm's folder and types one line into the orchestrator's pane: `from <piece>: turn ended, its last message is in <path>`. Tell each implementer to end its turn only when it is finished or stuck, with the result or the question as its last message. As the orchestrator, end your own turn once your implementers are running. Each line starts a new turn for you. Read the file then, because the implementer's next turn overwrites it.
 
-**Up, from the orchestrator.** Between two Claude Code sessions, send to the main session with `SendMessage`. `ListAgents` shows its name. In every other case, and when `ListAgents` doesn't show the main session, type nothing into its pane: Max types there, and a line sent with Enter would submit whatever Max was writing. Append each thing Max has to do to `needs-max.md`, one line each, and write the final report to `report.md`. The main session reads both at the start of every turn with Max.
+**Up, from the orchestrator.** Between two Claude Code sessions, send to the main session with `SendMessage`. `ListAgents` shows its name. In every other case, and when `ListAgents` doesn't show the main session, type nothing into its pane: Max types there, and a line sent with Enter would submit whatever Max was writing. Append each thing Max has to do to `needs-max.md`, one line each, remove a line when the main session tells you Max has done it, and write the final report to `report.md`. The main session reads both at the start of every turn with Max.
 
 Only read another agent's pane when it has gone quiet for longer than its piece should take: `rex capture -b <block> --trim | tail -n 100`.
 
