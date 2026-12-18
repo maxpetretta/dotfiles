@@ -16,7 +16,7 @@ Start when Max's outcome is clear and testable. If the outcome is unclear, propo
 
 Give the orchestrator the objective, checks, constraints, repo, model choices and how to reply. Give it the absolute path to [the orchestrator brief](references/orchestrator.md). Pass only the context it needs. Let it work without polling or relaying progress.
 
-Keep one list of open actions across swarms. Surface new requests promptly, show outstanding ones when Max returns and send each answer to the right orchestrator. Check any file handoffs on Max's next turn. Before reporting success, check the diff and confirm every required check passed on the delivered revision. Send gaps back to the orchestrator.
+Keep one list of open actions across swarms. Surface new requests promptly, show outstanding ones when Max returns and send each answer to the right orchestrator. Check any file handoffs on Max's next turn. Before reporting success, check the diff against the original objective and constraints and confirm every required check passed on the delivered revision. Send gaps back to the orchestrator.
 
 ## Choosing agents
 
