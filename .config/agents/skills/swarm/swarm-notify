@@ -1,0 +1,89 @@
+#!/bin/sh
+# swarm-notify: turn-end hook that tells a swarm implementer's parent the turn is over.
+#
+# Claude Code and agy pass the hook JSON on stdin; Codex passes it as the last argument.
+# The hook saves the agent's last message to $SWARM_DIR/from-$SWARM_NAME.md and types one
+# line into the parent's Rex pane. The launch command sets SWARM_PARENT (the parent's
+# Rex block ID), SWARM_NAME and SWARM_DIR. Without SWARM_PARENT it does nothing, so it
+# is safe to leave installed for sessions that are not part of a swarm.
+#
+# Arguments before the JSON are a command to run afterwards with the same JSON, so a
+# Codex `notify` this one replaces still runs:
+#   notify = ["…/swarm-notify", "/path/to/other-notifier", "turn-ended"]
+
+if [ "$1" = "--send" ]; then
+  rex=$(command -v rex) || rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+  # Codex reads an Enter that arrives with the text as part of a paste, so wait first.
+  "$rex" --timeout 3s send -b "$SWARM_PARENT" "$2" && sleep 1 &&
+    "$rex" --timeout 3s send-key -b "$SWARM_PARENT" enter
+  exit
+fi
+
+payload=
+for arg in "$@"; do payload=$arg; done
+if [ -z "$payload" ] && [ ! -t 0 ]; then payload=$(cat); fi
+field() { printf '%s' "$payload" | jq -r "$1" 2>/dev/null; }
+
+# No other worker may be left to wake the orchestrator.
+alert() {
+  if command -v terminal-notifier >/dev/null 2>&1; then
+    terminal-notifier -title "Swarm · ${dir##*/}" -message "Check the $name worker in Rex" >/dev/null 2>&1
+  fi
+}
+
+notify() {
+  [ -n "$SWARM_PARENT" ] || return 0
+
+  [ "$(field '.fullyIdle == false')" = "true" ] && return 0
+  # Skip an agy subagent: only the conversation the pane belongs to reports.
+  [ "$(field '(.rootConversationId // "") != (.conversationId // "")')" = "true" ] && return 0
+  # Codex sends other notification types through the same program.
+  type=$(field '.type // empty')
+  [ -z "$type" ] || [ "$type" = "agent-turn-complete" ] || return 0
+  # Codex also reports the side turn that names the session. Its reply is {"title": …}.
+  [ "$(field '."last-assistant-message" // "" | try fromjson catch null | type == "object" and keys == ["title"]')" = "true" ] && return 0
+
+  name=${SWARM_NAME:-agent}
+  dir=${SWARM_DIR:-$PWD/.swarm}
+  mkdir -p "$dir" || { alert; return 0; }
+
+  msg=$(field '.last_assistant_message // ."last-assistant-message" // empty')
+  if [ -z "$msg" ]; then
+    # agy sends no message, only the transcript it ends.
+    transcript=$(field '.transcriptPath // empty')
+    [ -f "$transcript" ] && msg=$(jq -rs \
+      'map(select(.source == "MODEL" and ((.content // "") != ""))) | last | .content // empty' \
+      "$transcript" 2>/dev/null)
+  fi
+  if [ -n "$msg" ] && printf '%s\n' "$msg" > "$dir/from-$name.md"; then
+    note="its last message is in $dir/from-$name.md"
+  else
+    note="read its pane for the result"
+  fi
+
+  # One sender at a time, so two implementers finishing together don't interleave.
+  # The lock belongs to the sending process and goes away with it.
+  # Claude includes long-running servers and watchers in background_tasks.
+  if [ "$(field '(.background_tasks // []) | length > 0')" = "true" ]; then
+    note="background work still running, $note"
+  fi
+  text="from $name: turn ended, $note"
+  lock="$dir/.notify.lock"
+  if command -v lockf >/dev/null 2>&1; then
+    lockf -k -s -t 20 "$lock" "$0" --send "$text"
+  elif command -v flock >/dev/null 2>&1; then
+    flock -w 20 "$lock" "$0" --send "$text"
+  else
+    "$0" --send "$text"
+  fi >/dev/null 2>>"$dir/notify.log" || {
+    echo "$(date '+%Y-%m-%d %H:%M') $name: could not reach $SWARM_PARENT" >> "$dir/notify.log"
+    alert
+  }
+}
+
+# agy's Stop hook must print a decision. Anything but "continue" lets the turn end.
+[ "$(field 'has("fullyIdle")')" = "true" ] && echo '{"decision":"stop"}'
+
+notify
+[ $# -gt 1 ] && exec "$@"
+exit 0

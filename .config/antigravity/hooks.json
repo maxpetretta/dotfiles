@@ -1,0 +1,11 @@
+{
+  "swarm-notify": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "\"$HOME/.agents/skills/swarm/swarm-notify\"",
+        "timeout": 30
+      }
+    ]
+  }
+}
