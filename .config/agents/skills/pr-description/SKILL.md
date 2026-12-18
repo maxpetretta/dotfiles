@@ -9,7 +9,7 @@ Write for Max skimming a list of PRs. Keep internal notes out of the public desc
 
 ## Layout
 
-    <1-2 sentences: what changes and why, in plain words. No "This PR".>
+    <1-2 sentences: describe the change in plain words. Include the reason only when supported. Leave unknown details out. No "This PR".>
 
     > [!WARNING]
     > **High risk: <authentication | security | data schema>.** <what exactly changes, and what breaks if it's wrong>
