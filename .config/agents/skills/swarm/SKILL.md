@@ -95,7 +95,7 @@ Set effort by role. The main session runs at low. The orchestrator runs at high,
 
 Messages go up and down one layer at a time. Implementers talk to the orchestrator, and the orchestrator talks to the main session. Every brief names the agent's parent and how to reach it.
 
-Between two Claude Code sessions, use the harness. Name each session at launch with `-n`, then send to that name with `SendMessage`. `ListAgents` shows the name of a session that was started without one, such as the main session. To hear when a session finishes its turn, set `notify_when_idle` on a message to it. If `ListAgents` doesn't show the other session, go through Rex when both of you are in Rex panes, and through the `.swarm` file otherwise.
+Between two Claude Code sessions, use the harness. Name each session at launch with `-n`, then send to that name with `SendMessage`. `ListAgents` shows the name of a session that was started without one, such as the main session. To hear when a session finishes its turn, set `notify_when_idle` on a message to it. If `ListAgents` doesn't show the other session, go through Rex when both of you are in Rex panes. With neither available, run the lower session in print mode instead, as described under Rex.
 
 For any other pair in Rex, including Codex to Codex, agy to agy, and two different harnesses, go through Rex. Neither Codex nor agy can message another running session of its own. Type into the other agent's pane and press Enter:
 
