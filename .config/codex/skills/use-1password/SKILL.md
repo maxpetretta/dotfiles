@@ -5,7 +5,7 @@ description: Use the 1Password op CLI for authentication, secret references, run
 
 # Use 1Password CLI
 
-Use `op` as a secret broker. Keep secret values out of chat, command arguments, logs, files, source code, and tool output. Prefer passing `op://` references to `op run` or `op inject` rather than reading values into the agent context.
+Use `op` as a secret broker. Keep secret values out of chat, command arguments, logs, files, source code, and tool output. Default to `op run` with `op://` references. Verify the consumer succeeded using non-secret results.
 
 ## Establish readiness
 
@@ -35,23 +35,13 @@ Then execute the consumer directly:
 op run --env-file=./secrets.env -- command arg1 arg2
 ```
 
-For configuration templates, keep only references in the template and inject at runtime where possible:
-
-```text
-token: {{ op://Vault/Item/token }}
-```
-
-```bash
-op inject --in-file config.tpl
-```
-
-Avoid `op read` when the value would appear in command output. Use it only when the user explicitly requests a secret value and disclosure is necessary, then minimize exposure and never repeat the value in the response.
+For templates, use `op inject` only when a trusted consumer reads the resolved configuration directly from a private pipe without echoing or logging it. Running it alone sends the resolved values to stdout. Check template quoting and use `--strict` where compatible. If there's no safe input channel, stop that step and explain what's missing. Never print a secret with `op read`.
 
 ## Guardrails
 
 - Do not export refresh tokens, service-account tokens, session tokens, or vault contents.
 - Do not run commands with verbose tracing, shell `set -x`, or debug logging while secrets are injected.
-- Do not pass secret values as command-line arguments because process listings and shell history may expose them.
+- Keep values out of arguments, including shell expansions and command substitutions.
 - Do not write resolved secrets to `.env`, config files, temporary files, clipboard, or source control.
 - Do not use `op run --no-masking`.
 - Keep least privilege: resolve the narrowest vault, item, and field required for the task.
