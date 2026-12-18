@@ -35,7 +35,7 @@ Then execute the consumer directly:
 op run --env-file=./secrets.env -- command arg1 arg2
 ```
 
-For templates, use `op inject` only when a trusted consumer reads the resolved configuration directly from a private pipe without echoing or logging it. Running it alone sends the resolved values to stdout. Check template quoting and use `--strict` where compatible. If there's no safe input channel, stop that step and explain what's missing. Never print a secret with `op read`.
+For templates, use `op inject` only when a trusted consumer reads the resolved configuration directly from a private pipe without echoing or logging it. Running it alone sends the resolved values to stdout. Check template quoting and use `--strict` where compatible. Verify both injection and consumption succeeded. In fish, capture `$pipestatus` immediately. A consumer can accept empty input after injection fails. If there's no safe input channel, stop that step and explain what's missing. Never print a secret with `op read`.
 
 ## Guardrails
 

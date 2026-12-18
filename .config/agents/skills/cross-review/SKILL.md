@@ -28,7 +28,7 @@ The change must meet its objective without introducing regressions. Check each f
 
 - A blocker breaks the intended case. A should is a real bug callers will encounter. Treat marginal cases as nits unless the change makes them worse.
 - Fix confirmed blockers and shoulds with the simplest correct change and a focused regression test where useful. Compare diff size before and after. Keep additions that earn their place.
-- Explain disagreements with concrete evidence. List declined nits and unrelated pre-existing issues under Follow-ups. Keep product questions in the report. If a separate approach is needed for an independent part, split it out only when the remainder still fulfills its agreed scope.
+- Explain disagreements with concrete evidence. List declined nits and unrelated pre-existing issues under Follow-ups. If evidence rules out a regression and confirms the agreed outcome, record any remaining disagreement there with both positions. Keep product questions in the report. If a separate approach is needed for an independent part, split it out only when the remainder still fulfills its agreed scope.
 
 Between rounds, commit fixes and rerun affected checks. Save the full suite, media and PR refresh for sign-off.
 

@@ -5,7 +5,7 @@ description: How to write a GitHub pull request description. Use whenever you cr
 
 # pr-description
 
-Write for Max skimming a list of PRs. Keep internal notes out of the public description. Only the summary and any risk flag are visible. Everything else goes in a collapsed block whose toggle line names the model that wrote it.
+Write for Max skimming a list of PRs. Keep internal notes out of the public description. Only the summary and any risk flag are visible. Always include the exact attribution toggle below, even in drafts. Keep every other detail inside that block.
 
 ## Layout
 
