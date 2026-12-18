@@ -1,0 +1,71 @@
+#!/bin/sh
+# swarm-notify: turn-end hook that tells a swarm implementer's parent the turn is over.
+#
+# Claude Code and agy pass the hook JSON on stdin; Codex passes it as the last argument.
+# The hook saves the agent's last message to $SWARM_DIR/$SWARM_NAME.md and types one
+# line into the parent's Rex pane. The launch command sets SWARM_PARENT (the parent's
+# Rex block ID), SWARM_NAME and SWARM_DIR. Without SWARM_PARENT it does nothing, so it
+# is safe to leave installed for sessions that are not part of a swarm.
+#
+# Arguments before the JSON are a command to run afterwards with the same JSON, so a
+# Codex `notify` this one replaces still runs:
+#   notify = ["…/swarm-notify", "/path/to/other-notifier", "turn-ended"]
+
+payload=
+for arg in "$@"; do payload=$arg; done
+if [ -z "$payload" ] && [ ! -t 0 ]; then payload=$(cat); fi
+field() { printf '%s' "$payload" | jq -r "$1" 2>/dev/null; }
+
+notify() {
+  [ -n "$SWARM_PARENT" ] || return 0
+
+  # Skip a turn that isn't really over: the agent is waiting on its own background work.
+  [ "$(field '(.fullyIdle == false) or (((.background_tasks // []) | length) > 0)')" = "true" ] && return 0
+  # Skip an agy subagent: only the conversation the pane belongs to reports.
+  [ "$(field '(.rootConversationId // "") != (.conversationId // "")')" = "true" ] && return 0
+  # Codex sends other notification types through the same program.
+  type=$(field '.type // empty')
+  [ -z "$type" ] || [ "$type" = "agent-turn-complete" ] || return 0
+
+  name=${SWARM_NAME:-agent}
+  dir=${SWARM_DIR:-$PWD/.swarm}
+  mkdir -p "$dir" || return 0
+
+  msg=$(field '.last_assistant_message // ."last-assistant-message" // empty')
+  if [ -z "$msg" ]; then
+    # agy sends no message, only the transcript it ends.
+    transcript=$(field '.transcriptPath // empty')
+    [ -f "$transcript" ] && msg=$(jq -rs \
+      'map(select(.source == "MODEL" and ((.content // "") != ""))) | last | .content // empty' \
+      "$transcript" 2>/dev/null)
+  fi
+  if [ -n "$msg" ]; then
+    printf '%s\n' "$msg" > "$dir/$name.md"
+    note="its last message is in $dir/$name.md"
+  else
+    note="read its pane for the result"
+  fi
+
+  rex=$(command -v rex) || rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+
+  # One sender at a time, so two implementers finishing together don't interleave.
+  lock="$dir/.notify.lock"
+  tries=0
+  until mkdir "$lock" 2>/dev/null; do
+    tries=$((tries + 1))
+    [ "$tries" -gt 50 ] && break
+    sleep 0.1
+  done
+  if ! { "$rex" send -b "$SWARM_PARENT" "from $name: turn ended, $note" &&
+         "$rex" send-key -b "$SWARM_PARENT" enter; } >/dev/null 2>>"$dir/notify.log"; then
+    echo "$(date '+%Y-%m-%d %H:%M') $name: could not reach $SWARM_PARENT" >> "$dir/notify.log"
+  fi
+  rmdir "$lock" 2>/dev/null
+}
+
+# agy's Stop hook must print a decision. Anything but "continue" lets the turn end.
+[ "$(field 'has("fullyIdle")')" = "true" ] && echo '{"decision":"stop"}'
+
+notify
+[ $# -gt 1 ] && exec "$@"
+exit 0

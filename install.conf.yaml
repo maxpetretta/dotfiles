@@ -26,12 +26,14 @@
     ~/.agents/skills/health: .config/agents/skills/health
     ~/.agents/skills/pr-description: .config/agents/skills/pr-description
     ~/.agents/skills/skill-audit: .config/agents/skills/skill-audit
+    ~/.agents/skills/swarm: .config/agents/skills/swarm
     ~/.claude/CLAUDE.md: .config/claude/CLAUDE.md
     ~/.claude/skills/codex-computer-use: .config/claude/skills/codex-computer-use
     ~/.claude/skills/cross-review: .config/agents/skills/cross-review
     ~/.claude/skills/health: .config/agents/skills/health
     ~/.claude/skills/pr-description: .config/agents/skills/pr-description
     ~/.claude/skills/skill-audit: .config/agents/skills/skill-audit
+    ~/.claude/skills/swarm: .config/agents/skills/swarm
     ~/.claude/settings.json: .config/claude/settings.json
     ~/.claude/themes: .config/claude/themes
     ~/.codex/AGENTS.md: .config/codex/AGENTS.md
@@ -43,6 +45,7 @@
     ~/.codex/skills/use-github-cli: .config/codex/skills/use-github-cli
     ~/.gemini/AGENTS.md: .config/antigravity/AGENTS.md # Antigravity CLI
     ~/.gemini/antigravity-cli/settings.json: .config/antigravity/settings.json
+    ~/.gemini/config/hooks.json: .config/antigravity/hooks.json
     ~/.gemini/config/mcp_config.json: .config/antigravity/mcp_config.json
     ~/.pi/agent/AGENTS.md: .config/pi/agent/AGENTS.md
     ~/.pi/agent/keybindings.json: .config/pi/agent/keybindings.json

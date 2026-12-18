@@ -30,7 +30,7 @@ If Max's request has no objective like the good ones, propose one and get a yes 
 
 Brief the orchestrator once with the objective, the repo, the constraints and which models to use. Then leave it alone. Don't poll it and don't relay its progress to Max. Keep talking to Max about whatever else comes up, and if Max has another independent job, start a second swarm for it.
 
-Keep a list of the things orchestrators have asked Max to do, one line each, like "add `DEPLOY_KEY` to the repo's GitHub secrets". Show it whenever Max comes back, until Max says an item is done, and then tell the orchestrator that asked.
+Keep a list of the things orchestrators have asked Max to do, one line each, like "add `DEPLOY_KEY` to the repo's GitHub secrets". Show it whenever Max comes back, until Max says an item is done, and then tell the orchestrator that asked. An orchestrator you can't message through Claude Code leaves these in a file instead, so at the start of every turn with Max read each swarm's `needs-max.md` and look for its `report.md` (see Messaging).
 
 When a final report comes in, check it yourself before you tell Max the work is done. Read the diff and measure it against the objective.
 
@@ -44,7 +44,7 @@ Implementer output stays with you, and none of it goes to the main session. Tell
 
 Keep going until you meet the objective, and check it on the code you hand over, after the last change. If you can't get there, report how far you got and what stopped you.
 
-Sometimes you need Max: for keys or credentials, an approval, a decision with no sensible default, or one of the actions under Permissions. Send the main session one message that says what to do, why, and what it blocks. Send it once and carry on with everything it doesn't block. If it is still open at the end, put it in the final report.
+Sometimes you need Max: for keys or credentials, an approval, a decision with no sensible default, or one of the actions under Permissions. Pass the main session one line that says what to do, why, and what it blocks. Pass it once and carry on with everything it doesn't block. If it is still open at the end, put it in the final report.
 
 Finish with one report: what was built and where, the objective and what you measured, what's left, and anything still waiting on Max.
 
@@ -66,13 +66,13 @@ Swarms almost always run in Rex. Max asking for a swarm is the go-ahead to start
 - A new swarm gets its own Rex session, named for the job. If your session already holds other work, make a new one (`rex new`), move your tab into it (`rex window move --to`), and close the empty tab it started with.
 - When you already run one swarm, leave your tab where it is. Start the next swarm's orchestrator as the first tab of a new session of its own (`rex new <job> -c <repo> --json -- <launch command>`), with its implementers in that session's tabs.
 - The orchestrator's pane sits to the right of the main session's: `rex split -b "$REX_BLOCK" --split=right -c <repo> --label orchestrator --json -- <launch command>`.
-- Each implementer gets a tab of its own, named for its piece. The orchestrator opens them: `rex window new <piece> -c <repo> --focus=false --json -- <launch command>`.
+- Each implementer gets a tab of its own, named for its piece. The orchestrator opens them with the `rex window new` command under Launching.
 
 Keep the block ID each command returns. It is how you message that agent.
 
-Outside Rex, start the orchestrator as its own session if the harness has one (`start_session` in the Claude Code desktop app). Otherwise run its launch command in print mode in the background, with the model, effort and permission flags from the Launching table: `claude -p … --output-format json`, `codex exec … --json -o <report file>`, `agy -p … --output-format json`. Keep the session ID from its output. The orchestrator's implementers are then its own subagents, or print-mode runs of another harness when a piece needs a model its own harness doesn't have.
+Outside Rex, start the orchestrator as its own session if the harness has one (`start_session` in the Claude Code desktop app). Otherwise run its launch command in print mode in the background, with the model, effort and permission flags from the Launching table: `claude -p "<prompt>" --output-format json`, `codex exec --json -o <report file> "<prompt>"`, `agy --output-format json -p "<prompt>"`. Keep the session ID from its output. The orchestrator's implementers are then its own subagents, or print-mode runs of another harness when a piece needs a model its own harness doesn't have.
 
-A print-mode run can't be messaged and can't message you, whatever the harness. Have each one append what it needs to its own file, `.swarm/<run name>/needs-you.md`, and read those files when the run exits and whenever Max comes back. To answer, wait for the run to exit, then resume it once with everything it's waiting on, passing the same permission flag as at launch: `claude -p --resume <id> …`, `codex exec <permission flag> resume <id> …`, `agy -p --conversation <id> …`.
+A print-mode run can't be messaged, whatever the harness. Its output when it exits is its report to whoever started it. The orchestrator still writes `needs-max.md` and `report.md` (see Messaging), and you read them when the run exits and whenever Max comes back. To answer, wait for the run to exit, then resume it once with everything it's waiting on, passing the same permission flag as at launch: `claude -p "<message>" --resume <id>`, `codex exec <permission flag> resume <id> "<message>"`, `agy --conversation <id> -p "<message>"`.
 
 ## Launching
 
@@ -89,21 +89,35 @@ Set effort by role. The main session runs at low. The orchestrator runs at high,
 - Swap in the model and effort for the role. On agy the effort is part of the model name (`gemini-4-neon-low`, `-medium`, `-high`, `-xhigh`).
 - For persistent on Astra, use `-c model_reasoning_effort=persistent`.
 - Write the brief to a file and pass a one-line prompt that points to it as the last argument: `claude "<prompt>"`, `codex "<prompt>"`, `agy -i "<prompt>"`.
-- Start Claude Code sessions with full permissions only when the Claude Code session above them has full permissions too. Otherwise use auto. A session with full permissions holds every message from one without until Max approves it.
+- Start a Claude Code session with full permissions when the Claude Code session above it has them, and in auto mode otherwise. Messages between a session with full permissions and one without are held until Max approves them.
+
+In Rex, the orchestrator starts every implementer with three variables and a turn-end hook, so it hears when the implementer stops:
+
+```sh
+rex window new <piece> -c <repo> --focus=false --json \
+  --env SWARM_PARENT="$REX_BLOCK" --env SWARM_NAME=<piece> --env SWARM_DIR=<repo>/.swarm/<run name> \
+  -- <launch command> <hook flag> "<prompt>"
+```
+
+- Claude Code's hook flag is `--settings ~/.agents/skills/swarm/claude-hooks.json`.
+- Codex's is `-c notify="[\"$HOME/.agents/skills/swarm/swarm-notify\"]"`. It replaces the `notify` command in `~/.codex/config.toml` for that session. If the implementer needs that command, add it to the array after the script's path, and the script runs it afterwards.
+- agy needs no flag. Its hook is in `~/.gemini/config/hooks.json` for every agy session, and does nothing unless `SWARM_PARENT` is set.
 
 ## Messaging
 
-Messages go up and down one layer at a time. Implementers talk to the orchestrator, and the orchestrator talks to the main session. Every brief names the agent's parent and how to reach it.
+Messages go up and down one layer at a time. Implementers report to the orchestrator, and the orchestrator reports to the main session. Each swarm keeps its files in `<repo>/.swarm/<run name>/`: the briefs, each implementer's last message, `needs-max.md` and `report.md`. Add `.swarm/` to the repo's `.git/info/exclude` so it stays out of commits.
 
-Between two Claude Code sessions, use the harness. Name each session at launch with `-n`, then send to that name with `SendMessage`. `ListAgents` shows the name of a session that was started without one, such as the main session. To hear when a session finishes its turn, set `notify_when_idle` on a message to it. If `ListAgents` doesn't show the other session, go through Rex when both of you are in Rex panes. With neither available, run the lower session in print mode instead, as described under Rex.
-
-For any other pair in Rex, including Codex to Codex, agy to agy, and two different harnesses, go through Rex. Neither Codex nor agy can message another running session of its own. Type into the other agent's pane and press Enter:
+**Down, to an agent below you.** Between two Claude Code sessions, use the harness: name each session at launch with `-n` and send to that name with `SendMessage`. For any other pair, type into the agent's pane and press Enter, because neither Codex nor agy can message another running session:
 
 ```sh
 rex send -b <block> 'from orchestrator: <message>' && rex send-key -b <block> enter
 ```
 
-Say who the message is from, and keep it to one line. Put anything longer in a file and send the path. Give each agent its parent's block ID in its brief so it can report back the same way. Don't send to your own pane.
+Say who the message is from, and keep it to one line. Put anything longer in a file and send the path. Don't send to your own pane.
+
+**Up, from an implementer.** The implementer sends nothing itself. When its turn ends, the hook saves its last message to `<piece>.md` in the swarm's folder and types one line into the orchestrator's pane: `from <piece>: turn ended, its last message is in <path>`. Tell each implementer to end its turn only when it is finished or stuck, with the result or the question as its last message. As the orchestrator, end your own turn once your implementers are running. Each line starts a new turn for you. Read the file then, because the implementer's next turn overwrites it.
+
+**Up, from the orchestrator.** Between two Claude Code sessions, send to the main session with `SendMessage`. `ListAgents` shows its name. In every other case, and when `ListAgents` doesn't show the main session, type nothing into its pane: Max types there, and a line sent with Enter would submit whatever Max was writing. Append each thing Max has to do to `needs-max.md`, one line each, and write the final report to `report.md`. The main session reads both at the start of every turn with Max.
 
 Only read another agent's pane when it has gone quiet for longer than its piece should take: `rex capture -b <block> --trim | tail -n 100`.
 
