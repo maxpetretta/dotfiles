@@ -57,19 +57,20 @@ Every agent below the main session runs in its harness's auto mode or with full 
 - Installing a new, non-trivial dependency in the project or on the machine.
 - Reading a credential from 1Password for the first time, unless it already belongs to a service account.
 
-With full permissions the harness won't stop you, so stop yourself: don't take the action, and send it up as something Max has to do or approve.
+Neither mode reliably stops you on these, so stop yourself in both: don't take the action, and send it up as something Max has to do or approve.
 
 ## Rex
 
 Swarms almost always run in Rex. Max asking for a swarm is the go-ahead to start its agents in Rex panes and to send them messages. The `rex` skill has the commands.
 
 - A new swarm gets its own Rex session, named for the job. If your session already holds other work, make a new one (`rex new`), move your tab into it (`rex window move --to`), and close the empty tab it started with.
+- When you already run one swarm, leave your tab where it is. Start the next swarm's orchestrator as the first tab of a new session of its own (`rex new <job> -c <repo> --json -- <launch command>`), with its implementers in that session's tabs.
 - The orchestrator's pane sits to the right of the main session's: `rex split -b "$REX_BLOCK" --split=right -c <repo> --label orchestrator --json -- <launch command>`.
 - Each implementer gets a tab of its own, named for its piece. The orchestrator opens them: `rex window new <piece> -c <repo> --focus=false --json -- <launch command>`.
 
 Keep the block ID each command returns. It is how you message that agent.
 
-Outside Rex, start the orchestrator as its own session if the harness has one (`start_session` in the Claude Code desktop app). Otherwise run the launch command in print mode in the background (`claude -p … --output-format json`, `codex exec … --json -o <report file>`, `agy -p … --output-format json`) and keep the session ID from its output. A run like that can't message you, so have it append what it needs from Max to `.swarm/<run name>/needs-you.md` and read that file whenever Max comes back. When Max finishes an item, wait for the run to exit, then resume it once with everything it's waiting on (`claude -p --resume <id>`, `codex exec resume <id>`, `agy -p --conversation <id>`).
+Outside Rex, start the orchestrator as its own session if the harness has one (`start_session` in the Claude Code desktop app). Otherwise run the launch command in print mode in the background, with the same model, effort and permission flags (`claude -p … --output-format json`, `codex exec … -s workspace-write --json -o <report file>`, `agy -p … --output-format json`), and keep the session ID from its output. Outside Rex the orchestrator's implementers are its own subagents. A print-mode run can't be messaged and can't message you, whatever the harness, so have it append what it needs from Max to `.swarm/<run name>/needs-you.md` and read that file whenever Max comes back. When Max finishes an item, wait for the run to exit, then resume it once with everything it's waiting on, passing the permission flags again (`claude -p --resume <id> --permission-mode auto`, `codex exec resume <id> -c sandbox_mode='"workspace-write"'`, `agy -p --conversation <id> --mode auto`).
 
 ## Launching
 
@@ -84,17 +85,17 @@ Set effort by role. The main session runs at low. The orchestrator runs at high,
 | agy | `agy --model gemini-4-neon-high --mode auto` | `agy --model gemini-4-neon-high --dangerously-skip-permissions` |
 
 - Swap in the model and effort for the role. On agy the effort is part of the model name (`gemini-4-neon-low`, `-medium`, `-high`, `-xhigh`).
-- For persistent on Astra, use `-c model_reasoning_effort=persistent`. If Codex rejects that, start at high and send `/persistent` as the first message.
+- For persistent on Astra, use `-c model_reasoning_effort=persistent`.
 - Write the brief to a file and pass a one-line prompt that points to it as the last argument: `claude "<prompt>"`, `codex "<prompt>"`, `agy -i "<prompt>"`.
-- Use one permission mode for every Claude Code session in a swarm. A Claude Code session with full permissions holds messages from one in auto mode until Max approves them.
+- Start Claude Code sessions with full permissions only when the Claude Code session above them has full permissions too. Otherwise use auto. A session with full permissions holds every message from one without until Max approves it.
 
 ## Messaging
 
 Messages go up and down one layer at a time. Implementers talk to the orchestrator, and the orchestrator talks to the main session. Every brief names the agent's parent and how to reach it.
 
-Between two Claude Code sessions, use the harness. Name each session at launch with `-n`, then send to that name with `SendMessage`. To hear when a session finishes its turn, set `notify_when_idle` on a message to it.
+Between two Claude Code sessions, use the harness. Name each session at launch with `-n`, then send to that name with `SendMessage`. `ListAgents` shows the name of a session that was started without one, such as the main session. To hear when a session finishes its turn, set `notify_when_idle` on a message to it. If `ListAgents` doesn't show the other session, go through Rex.
 
-For any other pair, including Codex to Codex, agy to agy, and two different harnesses, go through Rex. Neither Codex nor agy can message another running session of its own. Type into the other agent's pane and press Enter:
+For any other pair in Rex, including Codex to Codex, agy to agy, and two different harnesses, go through Rex. Neither Codex nor agy can message another running session of its own. Type into the other agent's pane and press Enter:
 
 ```sh
 rex send -b <block> 'from orchestrator: <message>' && rex send-key -b <block> enter
