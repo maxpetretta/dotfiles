@@ -60,10 +60,6 @@ source = "/Users/max/.codex/.tmp/bundled-marketplaces/openai-bundled"
 source_type = "local"
 source = "/Users/max/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
 
-[marketplaces.remctl-local]
-source_type = "local"
-source = "/Users/max/Applications/RemCTL Capability Host.app/Contents/Resources"
-
 [plugins."documents@openai-primary-runtime"]
 enabled = false
 
@@ -115,9 +111,6 @@ enabled = true
 
 [plugins."computer-history@openai-bundled"]
 enabled = false
-
-[plugins."remctl@remctl-local"]
-enabled = true
 
 [plugins."finances@openai-curated-remote"]
 enabled = false
